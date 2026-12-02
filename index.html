@@ -355,7 +355,7 @@ setTimeout(function(){
     <h1 class="sb-marca">MARVIC</h1>
     <span class="sb-tag">Majagual · La Mojana, Sucre</span>
     <div class="sb-lema">TRADICIÓN · GENÉTICA · FUTURO</div>
-    <div class="sb-ver">v4.8.1 · Ícono MarVic</div>
+    <div class="sb-ver">v4.9 · IATF y FIV</div>
   </div>
   <nav>
     <div class="nav-sec">Principal</div>
@@ -369,6 +369,7 @@ setTimeout(function(){
     <div class="nav-sec">Salud y Reproducción</div>
     <div class="nav-item" onclick="ir('sanidad',this)"><span class="nav-icon">💉</span>Sanidad</div>
     <div class="nav-item" onclick="ir('reproduccion',this)"><span class="nav-icon">🐮</span>Reproducción</div>
+    <div class="nav-item" onclick="ir('iatf',this)"><span class="nav-icon">🧬</span>IATF · FIV · Termo <span style="font-size:9px;background:var(--tierra);color:#fff;padding:1px 5px;border-radius:999px;margin-left:3px">nuevo</span></div>
     <div class="nav-sec">Gastos</div>
     <div class="nav-item" onclick="ir('trabajadores',this)"><span class="nav-icon">👷</span>Trabajadores</div>
     <div class="nav-item" onclick="ir('insumos',this)"><span class="nav-icon">🧪</span>Insumos y productos</div>
@@ -1022,6 +1023,7 @@ setTimeout(function(){
 <!-- REPRODUCCIÓN -->
 <div id="sec-reproduccion" class="sec">
   <div class="ph"><h2>🐮 Reproducción</h2><p>Montas · Inseminación · Preñez · Partos</p></div>
+  <div class="al al-morado" style="margin-bottom:12px">🧬 Para lotes de IATF, aspiraciones FIV, transferencias y el termo de pajillas usa <a href="#" onclick="ir('iatf',null);return false" style="color:inherit;font-weight:700">Reproducción asistida →</a>. Lo que registres allá aparece aquí solo.</div>
   <div class="tabs">
     <div class="tab active" onclick="tab(this,'tr-reg')">Registrar</div>
     <div class="tab" onclick="tab(this,'tr-hist')">Historial</div>
@@ -1071,6 +1073,64 @@ setTimeout(function(){
   </div>
 </div>
 
+
+<!-- REPRODUCCIÓN ASISTIDA — IATF · FIV · TERMO (v4.9) -->
+<div id="sec-iatf" class="sec">
+  <div class="ph"><h2>🧬 Reproducción asistida</h2><p>IATF · FIV y transferencia de embriones · Termo de pajillas</p></div>
+  <div class="tabs">
+    <div class="tab active" onclick="tab(this,'ra-agenda')">Agenda</div>
+    <div class="tab" onclick="tab(this,'ra-lotes')">Lotes IATF</div>
+    <div class="tab" onclick="tab(this,'ra-aptas')">Hembras aptas</div>
+    <div class="tab" onclick="tab(this,'ra-fiv')">FIV / Embriones</div>
+    <div class="tab" onclick="tab(this,'ra-termo')">Termo</div>
+    <div class="tab" onclick="tab(this,'ra-prot')">Protocolos</div>
+    <div class="tab" onclick="tab(this,'ra-res')">Resultados</div>
+  </div>
+  <div id="ra-agenda"><div id="rxAgenda"></div></div>
+  <div id="ra-lotes" style="display:none">
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-h"><span class="card-t">Lotes de IATF</span><button class="btn btn-p btn-sm" onclick="RA.nuevoLote([])">+ Nuevo lote</button></div>
+      <div class="tw" id="rxLotes"></div>
+    </div>
+  </div>
+  <div id="ra-aptas" style="display:none">
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-h"><span class="card-t">Criterios de aptitud</span></div>
+      <div class="fgrid">
+        <div class="fg"><label>Días posparto mínimos</label><input type="number" id="rx-cfg-dpp" inputmode="numeric"></div>
+        <div class="fg"><label>Condición corporal mínima (1–5)</label><input type="number" id="rx-cfg-cc" step="0.25" inputmode="decimal"></div>
+        <div class="fg"><label>Edad mínima novillas (meses)</label><input type="number" id="rx-cfg-edad" inputmode="numeric"></div>
+        <div class="fg"><label>Días gestación</label><input type="number" id="rx-cfg-gest" inputmode="numeric"></div>
+        <div class="fg"><label>Diagnóstico a los (días post-IA)</label><input type="number" id="rx-cfg-dx" inputmode="numeric"></div>
+      </div>
+      <div class="fa"><button class="btn btn-s" onclick="RA.saveCfg()">Guardar criterios</button></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><span class="card-t">Hembras (<span id="rxAptasN">0</span> aptas)</span>
+        <button class="btn btn-p btn-sm" onclick="RA.loteDesdeAptas()">+ Lote IATF con las marcadas</button></div>
+      <div class="tw" id="rxAptas"></div>
+    </div>
+  </div>
+  <div id="ra-fiv" style="display:none">
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-h"><span class="card-t">Aspiraciones (OPU) y FIV</span><button class="btn btn-p btn-sm" onclick="RA.abrirFiv(null)">+ Nueva aspiración</button></div>
+      <div id="rxFiv"></div>
+    </div>
+  </div>
+  <div id="ra-termo" style="display:none">
+    <div class="card" style="margin-bottom:12px">
+      <div class="card-h"><span class="card-t">Pajillas en el termo</span><button class="btn btn-p btn-sm" onclick="RA.abrirPajilla(null)">+ Toro / pajilla</button></div>
+      <div class="tw" id="rxTermo"></div>
+    </div>
+    <div class="card"><div class="card-h"><span class="card-t">Movimientos del termo</span></div><div class="tw" id="rxTermoMov"></div></div>
+  </div>
+  <div id="ra-prot" style="display:none">
+    <div class="al al-info" style="margin-bottom:12px">Los protocolos vienen de ejemplo. Ajusta productos, dosis y horarios con tu veterinario antes de usarlos.</div>
+    <div class="card"><div class="card-h"><span class="card-t">Protocolos de sincronización</span><button class="btn btn-p btn-sm" onclick="RA.abrirProt(null)">+ Nuevo protocolo</button></div><div id="rxProt"></div></div>
+  </div>
+  <div id="ra-res" style="display:none"><div id="rxRes"></div></div>
+</div>
+
   </div><!-- /content -->
 </div><!-- /main -->
 
@@ -1115,6 +1175,7 @@ setTimeout(function(){
       <button class="btn btn-s" style="justify-content:flex-start" onclick="irMobileMenu('financiero')">📈 Finanzas</button>
       <button class="btn btn-s" style="justify-content:flex-start" onclick="irMobileMenu('sanidad')">💉 Sanidad</button>
       <button class="btn btn-s" style="justify-content:flex-start" onclick="irMobileMenu('reproduccion')">🐮 Reproducción</button>
+      <button class="btn btn-s" style="justify-content:flex-start" onclick="irMobileMenu('iatf')">🧬 IATF · FIV</button>
       <button class="btn btn-s" style="justify-content:flex-start" onclick="irMobileMenu('liquidacion')">💵 Liquidación</button>
       <button class="btn btn-s" style="justify-content:flex-start" onclick="irMobileMenu('insumos')">🧪 Insumos</button>
       <button class="btn btn-s" style="justify-content:flex-start" onclick="irMobileMenu('infraestructura')">🌿 Infraestructura</button>
@@ -1124,6 +1185,127 @@ setTimeout(function(){
       <button class="btn btn-s" style="justify-content:flex-start" onclick="irMobileMenu('auditoria')">🔍 Auditoría</button>
     </div>
     <div class="modal-f"><button class="btn btn-s" onclick="cerrarModal('m-menu-mobile')">Cerrar</button></div>
+  </div>
+</div>
+
+
+<!-- MODALES REPRODUCCIÓN ASISTIDA -->
+<div class="mov" id="m-ra-lote">
+  <div class="modal" style="max-width:860px">
+    <div class="modal-t" id="rx-lote-tit">Lote IATF</div>
+    <div id="rxLoteDet"></div>
+    <div class="modal-f"><button class="btn btn-s" onclick="cerrarModal('m-ra-lote');RA.render()">Cerrar</button></div>
+  </div>
+</div>
+<div class="mov" id="m-ra-nlote">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-t">Nuevo lote IATF</div>
+    <div class="fgrid">
+      <div class="fg"><label>Nombre del lote</label><input type="text" id="rx-nl-nombre" placeholder="Ej: IATF Dic 2026"></div>
+      <div class="fg"><label>Protocolo</label><select id="rx-nl-prot" onchange="RA.nlProtCambio()"></select></div>
+      <div class="fg"><label>Fecha día 0 (inicio)</label><input type="date" id="rx-nl-fecha"></div>
+      <div class="fg"><label>Pajilla por defecto</label><select id="rx-nl-paj"></select></div>
+      <div class="fg"><label>Inseminador</label><input type="text" id="rx-nl-ins" placeholder="Nombre"></div>
+      <div class="fg"><label>Costo protocolo por hembra (COP)</label><input type="number" id="rx-nl-costo" step="1000" inputmode="decimal"></div>
+    </div>
+    <div style="margin-top:12px;font-size:12px;font-weight:700;color:var(--gris)">HEMBRAS DEL LOTE</div>
+    <div id="rxNlHembras" style="max-height:300px;overflow-y:auto;border:1px solid var(--gris2);border-radius:var(--r);margin-top:6px"></div>
+    <div class="modal-f">
+      <button class="btn btn-s" onclick="cerrarModal('m-ra-nlote')">Cancelar</button>
+      <button class="btn btn-p" onclick="RA.guardarLote()">Crear lote</button>
+    </div>
+  </div>
+</div>
+<div class="mov" id="m-ra-prot">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-t" id="rx-pr-tit">Protocolo</div>
+    <input type="hidden" id="rx-pr-id">
+    <div class="fgrid">
+      <div class="fg"><label>Nombre</label><input type="text" id="rx-pr-nombre"></div>
+      <div class="fg"><label>Costo de hormonas por hembra (COP)</label><input type="number" id="rx-pr-costo" step="1000" inputmode="decimal"></div>
+      <div class="fg" style="grid-column:1/-1"><label>Descripción</label><input type="text" id="rx-pr-desc"></div>
+    </div>
+    <div style="margin-top:12px;font-size:12px;font-weight:700;color:var(--gris)">PASOS (día contado desde el día 0 · marca cuál es la inseminación)</div>
+    <div id="rxPrPasos"></div>
+    <button class="btn btn-s btn-sm" style="margin-top:6px" onclick="RA.protAddPaso()">+ Paso</button>
+    <div class="modal-f">
+      <button class="btn btn-s" onclick="cerrarModal('m-ra-prot')">Cancelar</button>
+      <button class="btn btn-p" onclick="RA.guardarProt()">Guardar</button>
+    </div>
+  </div>
+</div>
+<div class="mov" id="m-ra-paj">
+  <div class="modal">
+    <div class="modal-t" id="rx-pj-tit">Toro / pajilla</div>
+    <input type="hidden" id="rx-pj-id">
+    <div class="fgrid">
+      <div class="fg"><label>Toro</label><input type="text" id="rx-pj-toro" autocomplete="off" placeholder="Ej: Genio"></div>
+      <div class="fg"><label>Raza</label><input type="text" id="rx-pj-raza" placeholder="Gyr, Guzerá..."></div>
+      <div class="fg"><label>Registro / código</label><input type="text" id="rx-pj-cod"></div>
+      <div class="fg"><label>Proveedor / central</label><input type="text" id="rx-pj-prov"></div>
+      <div class="fg"><label>Costo por pajilla (COP)</label><input type="number" id="rx-pj-costo" step="1000" inputmode="decimal"></div>
+      <div class="fg" id="rx-pj-cant-g"><label>Pajillas que entran ahora</label><input type="number" id="rx-pj-cant" min="0" inputmode="numeric"></div>
+      <div class="fg" style="grid-column:1/-1"><label>Observaciones</label><input type="text" id="rx-pj-obs" placeholder="Canastilla, tipo de semen (sexado/convencional)..."></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-s" onclick="cerrarModal('m-ra-paj')">Cancelar</button>
+      <button class="btn btn-p" onclick="RA.guardarPajilla()">Guardar</button>
+    </div>
+  </div>
+</div>
+<div class="mov" id="m-ra-mov">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-t" id="rx-mv-tit">Movimiento</div>
+    <input type="hidden" id="rx-mv-paj">
+    <div class="fgrid">
+      <div class="fg"><label>Tipo</label><select id="rx-mv-tipo"><option value="1">Entrada (compra)</option><option value="-1">Salida (uso, daño, venta)</option></select></div>
+      <div class="fg"><label>Cantidad</label><input type="number" id="rx-mv-cant" min="1" value="1" inputmode="numeric"></div>
+      <div class="fg"><label>Fecha</label><input type="date" id="rx-mv-fecha"></div>
+      <div class="fg"><label>Motivo</label><input type="text" id="rx-mv-mot" placeholder="Compra, monta asistida..."></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-s" onclick="cerrarModal('m-ra-mov')">Cancelar</button>
+      <button class="btn btn-p" onclick="RA.guardarMov()">Guardar</button>
+    </div>
+  </div>
+</div>
+<div class="mov" id="m-ra-fiv">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-t" id="rx-fv-tit">Aspiración / FIV</div>
+    <input type="hidden" id="rx-fv-id">
+    <div class="fgrid">
+      <div class="fg"><label>Estado</label><select id="rx-fv-estado" onchange="RA.fivEstadoCambio()"><option>Programada</option><option>Realizada</option></select></div>
+      <div class="fg"><label>Fecha</label><input type="date" id="rx-fv-fecha"></div>
+      <div class="fg"><label>Donadora</label><input type="text" id="rx-fv-don" autocomplete="off" placeholder="Ej: Zuly, Selena"></div>
+      <div class="fg"><label>Pajilla (toro)</label><select id="rx-fv-paj"></select></div>
+      <div class="fg"><label>Pajillas usadas</label><input type="number" id="rx-fv-npaj" min="0" value="1" inputmode="numeric"></div>
+      <div class="fg"><label>Laboratorio / técnico</label><input type="text" id="rx-fv-lab"></div>
+      <div class="fg rx-fv-res"><label>Ovocitos totales</label><input type="number" id="rx-fv-ovo" min="0" inputmode="numeric"></div>
+      <div class="fg rx-fv-res"><label>Ovocitos viables</label><input type="number" id="rx-fv-via" min="0" inputmode="numeric"></div>
+      <div class="fg rx-fv-res"><label>Embriones (día 7)</label><input type="number" id="rx-fv-emb" min="0" inputmode="numeric"></div>
+      <div class="fg"><label>Costo total (COP)</label><input type="number" id="rx-fv-costo" step="1000" inputmode="decimal" placeholder="Aspiración + laboratorio"></div>
+      <div class="fg" style="grid-column:1/-1"><label>Observaciones</label><input type="text" id="rx-fv-obs"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-s" onclick="cerrarModal('m-ra-fiv')">Cancelar</button>
+      <button class="btn btn-p" onclick="RA.guardarFiv()">Guardar</button>
+    </div>
+  </div>
+</div>
+<div class="mov" id="m-ra-te">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-t">Transferir embrión</div>
+    <input type="hidden" id="rx-te-fiv">
+    <div class="fgrid">
+      <div class="fg"><label>Receptora</label><input type="text" id="rx-te-rec" autocomplete="off" placeholder="Número o nombre"></div>
+      <div class="fg"><label>Fecha de transferencia</label><input type="date" id="rx-te-fecha"></div>
+      <div class="fg"><label>Embrión</label><select id="rx-te-tipo"><option>Fresco</option><option>Vitrificado</option></select></div>
+      <div class="fg"><label>Costo (COP)</label><input type="number" id="rx-te-costo" step="1000" inputmode="decimal" placeholder="Transferencia + sincronización"></div>
+    </div>
+    <div class="modal-f">
+      <button class="btn btn-s" onclick="cerrarModal('m-ra-te')">Cancelar</button>
+      <button class="btn btn-p" onclick="RA.guardarTE()">Transferir</button>
+    </div>
   </div>
 </div>
 
@@ -1315,7 +1497,7 @@ function fechaDesplazada(diasOffset){
   d.setDate(d.getDate() + diasOffset);
   return fechaCO(d);
 }
-const TABLAS = ['ganado','leche','trabajadores','pagos','avances','insumos','infraestructura','otros','auditoria','liquidaciones','sanidad','reproduccion','animales','propietarios','lotes'];
+const TABLAS = ['ganado','leche','trabajadores','pagos','avances','insumos','infraestructura','otros','auditoria','liquidaciones','sanidad','reproduccion','animales','propietarios','lotes','iatf_protocolos','iatf_lotes','pajillas','pajillas_mov','fiv','iatf_cfg'];
 const CATS = ['Vacas en producción','Vacas horras','Novillas','Terneros','Terneras','Crías','Toros','Bueyes','Ganado de ceba'];
 const CATS_ANIMAL = ['Cría','Novilla','Vaca en producción','Vaca horra','Toro','Buey','Ganado de ceba'];
 const ESTADOS_ANIMAL = ['Activo','Vendido','Muerto','Descartado','Prestado'];
@@ -1389,6 +1571,709 @@ const DB = {
   kb: () => { let s=0; TABLAS.forEach(t=>{ const v=localStorage.getItem(DB._k(t)); if(v) s+=v.length; }); return (s/1024).toFixed(1); },
   totalReg: () => TABLAS.filter(t=>t!=='auditoria').reduce((a,t)=>a+DB.count(t),0),
 };
+
+
+// ═══════════════════════════════════════════════════════════════
+//  REPRODUCCIÓN ASISTIDA (RA) — IATF · FIV · Termo de pajillas (v4.9)
+//  Se apoya en la tabla 'reproduccion': cada IA y cada transferencia
+//  crean ahí su evento con fecha de parto, y cada diagnóstico también.
+//  Así "Partos esperados", las fichas y las alertas siguen funcionando igual.
+// ═══════════════════════════════════════════════════════════════
+const RA = {
+  SERVICIOS: ['Monta natural','Inseminación artificial','Transferencia de embrión'],
+
+  // ── utilidades ──
+  cfg(){
+    const c = DB.get('iatf_cfg')[0] || {};
+    return { dppMin:c.dppMin??40, ccMin:c.ccMin??2.75, edadNovilla:c.edadNovilla??24, gest:c.gest??285, dxDias:c.dxDias??30 };
+  },
+  saveCfg(){
+    const n = id => parseFloat(document.getElementById(id).value);
+    const c = { id:'cfg', dppMin:n('rx-cfg-dpp')||0, ccMin:n('rx-cfg-cc')||0, edadNovilla:n('rx-cfg-edad')||0, gest:n('rx-cfg-gest')||285, dxDias:n('rx-cfg-dx')||30 };
+    if(DB.set('iatf_cfg',[c])){ S.marcarCambio(); log('iatf','CRITERIOS',JSON.stringify(c)); toast('✓ Criterios guardados'); RA.renderAptas(); }
+  },
+  upd(t, id, fn){
+    const arr = DB.get(t);
+    const r = arr.find(x=>String(x.id)===String(id));
+    if(!r) return null;
+    fn(r);
+    if(DB.set(t, arr)){ S.marcarCambio(); setTimeout(()=>GD.autoBackup(), 3000); return r; }
+    return null;
+  },
+  borrar(t, id){ if(id) DB.del(t, id); },
+  dias(a, b){ return Math.round((new Date(b+'T00:00:00') - new Date(a+'T00:00:00'))/86400000); },
+  num(v){ const x = parseFloat(v); return isNaN(x) ? 0 : x; },
+  pct(a, b){ return b ? Math.round(a/b*100)+'%' : '—'; },
+  animal(id){ return id ? DB.get('animales').find(a=>a.id===id) : null; },
+
+  // ── protocolos de ejemplo (editables) ──
+  semilla(){
+    if(DB.get('iatf_protocolos').length) return;
+    const nota = 'Ejemplo de referencia. Confirmar productos y dosis con el veterinario.';
+    [
+      { nombre:'IATF 8 días (benzoato + cipionato)', desc:nota, costo:0, pasos:[
+        {dia:0, accion:'Dispositivo de progesterona + benzoato de estradiol (2 mg IM)'},
+        {dia:8, accion:'Retiro del dispositivo + prostaglandina + cipionato de estradiol + eCG'},
+        {dia:10, accion:'IATF (48–52 h después del retiro)', esIA:true} ]},
+      { nombre:'IATF 7 días', desc:nota, costo:0, pasos:[
+        {dia:0, accion:'Dispositivo de progesterona + benzoato de estradiol (2 mg IM)'},
+        {dia:7, accion:'Retiro del dispositivo + prostaglandina + cipionato de estradiol + eCG'},
+        {dia:9, accion:'IATF (52–56 h después del retiro)', esIA:true} ]},
+      { nombre:'Resincronización (desde día 22 post-IATF)', desc:nota+' El día 0 de este protocolo es el día 22 después de la primera IATF.', costo:0, pasos:[
+        {dia:0, accion:'Dispositivo de progesterona (reusado) + benzoato de estradiol (1 mg)'},
+        {dia:8, accion:'Retiro + ecografía: a las vacías prostaglandina + cipionato + eCG'},
+        {dia:10, accion:'IATF de las vacías', esIA:true} ]},
+    ].forEach(p=>DB.add('iatf_protocolos', p));
+  },
+
+  // ── pajillas / termo ──
+  pajillas(){ return DB.get('pajillas'); },
+  pajilla(id){ return id ? DB.get('pajillas').find(p=>String(p.id)===String(id)) : null; },
+  pajTxt(p){ return p ? p.toro + (p.codigo ? ' · '+p.codigo : '') : '—'; },
+  stock(id){ return DB.get('pajillas_mov').filter(m=>String(m.pajillaId)===String(id)).reduce((a,m)=>a+Number(m.cant),0); },
+  opcionesPajilla(sel, vacia){
+    return `<option value="">${vacia||'— Elegir —'}</option>` + RA.pajillas().map(p=>`<option value="${p.id}" ${String(p.id)===String(sel)?'selected':''}>${esc(RA.pajTxt(p))} (${RA.stock(p.id)})</option>`).join('');
+  },
+
+  // ── estado reproductivo de una hembra ──
+  estadoRepro(a){
+    const ev = DB.get('reproduccion').filter(r=>r.vacaId===a.id).sort((x,y)=>x.fecha.localeCompare(y.fecha));
+    const partos = ev.filter(r=>r.tipo==='Parto');
+    const ultParto = partos.length ? partos[partos.length-1].fecha : null;
+    const serv = ev.filter(r=>RA.SERVICIOS.includes(r.tipo) && (!ultParto || r.fecha>ultParto));
+    const ultServ = serv.length ? serv[serv.length-1] : null;
+    let estado = 'Vacía';
+    if(ultServ){
+      const post = ev.filter(r=>r.fecha>=ultServ.fecha && r.id!==ultServ.id);
+      const dx = post.filter(r=>r.tipo==='Diagnóstico preñez').pop();
+      const aborto = post.some(r=>r.tipo==='Aborto');
+      if(aborto) estado = 'Vacía';
+      else if(dx && String(dx.result).includes('Positiva')) estado = 'Preñada';
+      else if(dx && String(dx.result).includes('Negativa')) estado = 'Vacía';
+      else estado = 'Servida';
+    }
+    return { estado, ultParto, dpp: ultParto ? RA.dias(ultParto, hoy()) : null, ultServ };
+  },
+  ultimaCC(animalId){
+    let cc = null, f = '';
+    DB.get('iatf_lotes').forEach(l=>(l.hembras||[]).forEach(h=>{
+      if(h.animalId===animalId && h.cc!=='' && h.cc!=null && l.fechaInicio>=f){ cc = Number(h.cc); f = l.fechaInicio; }
+    }));
+    return cc;
+  },
+  enLoteAbierto(animalId){
+    // Una vez inseminada, su estado sale de Reproducción (Servida / Preñada / Vacía)
+    return DB.get('iatf_lotes').some(l=>(l.hembras||[]).some(h=>h.animalId===animalId && !h.fechaIA));
+  },
+  aptitud(a){
+    const c = RA.cfg(), er = RA.estadoRepro(a), em = edadMeses(a.fechaNacimiento), cc = RA.ultimaCC(a.id);
+    const r = (ok, txt, cls) => ({ ok, txt, cls, er, cc, em });
+    if(er.estado==='Preñada') return r(false, 'Preñada', 'bv');
+    if(RA.enLoteAbierto(a.id)) return r(false, 'En lote IATF', 'bt');
+    if(er.estado==='Servida') return r(false, 'Servida, sin diagnóstico', 'bt');
+    if(er.ultParto){ if(er.dpp < c.dppMin) return r(false, `${er.dpp} días posparto`, 'bt'); }
+    else if(em!==null && em < c.edadNovilla) return r(false, `Novilla de ${em} meses`, 'bg');
+    if(cc!==null && cc < c.ccMin) return r(false, `CC ${cc} baja`, 'br');
+    return r(true, cc===null ? 'Apta · sin CC' : 'Apta', 'bv');
+  },
+  hembras(){
+    return DB.get('animales').filter(a=>a.estado==='Activo' && a.sexo==='H' && (edadMeses(a.fechaNacimiento)===null || edadMeses(a.fechaNacimiento)>=12));
+  },
+
+  // ── lotes IATF ──
+  pasoIA(l){ return (l.protocolo?.pasos||[]).find(p=>p.esIA) || null; },
+  fechaPaso(l, p){ return calcFechaFutura(l.fechaInicio, Number(p.dia)||0); },
+  estadoLote(l){
+    const hs = l.hembras||[];
+    if(!hs.length) return 'Sin hembras';
+    if(hs.some(h=>!h.fechaIA)) return 'En curso';
+    if(hs.some(h=>!h.dx)) return 'Esperando diagnóstico';
+    return 'Cerrado';
+  },
+  nuevoLote(ids){
+    RA.semilla();
+    const prots = DB.get('iatf_protocolos');
+    document.getElementById('rx-nl-prot').innerHTML = prots.map(p=>`<option value="${p.id}">${esc(p.nombre)}</option>`).join('');
+    document.getElementById('rx-nl-nombre').value = 'IATF '+nomMes(mesHoy());
+    document.getElementById('rx-nl-fecha').value = hoy();
+    document.getElementById('rx-nl-paj').innerHTML = RA.opcionesPajilla('', 'Sin definir');
+    document.getElementById('rx-nl-ins').value = '';
+    RA.nlProtCambio();
+    const marcadas = new Set(ids||[]);
+    const lista = RA.hembras().map(a=>({a, ap:RA.aptitud(a)})).sort((x,y)=>(y.ap.ok-x.ap.ok) || animalLabel(x.a).localeCompare(animalLabel(y.a)));
+    document.getElementById('rxNlHembras').innerHTML = lista.length ? lista.map(({a,ap})=>`
+      <label style="display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--gris3);font-size:13px;cursor:pointer">
+        <input type="checkbox" class="rx-nl-chk" value="${a.id}" ${marcadas.has(a.id)?'checked':''} style="width:18px;height:18px">
+        <span style="flex:1">${esc(animalLabel(a))} <span style="color:var(--gris);font-size:11px">· ${esc(a.raza||'')}</span></span>
+        <span class="badge ${ap.cls}">${esc(ap.txt)}</span>
+      </label>`).join('') : '<div style="padding:14px;color:var(--gris);font-size:13px">No hay hembras activas con ficha. Créalas en Animales.</div>';
+    abrirModal('m-ra-nlote');
+  },
+  nlProtCambio(){
+    const p = DB.get('iatf_protocolos').find(x=>String(x.id)===document.getElementById('rx-nl-prot').value);
+    document.getElementById('rx-nl-costo').value = p && p.costo ? p.costo : '';
+  },
+  loteDesdeAptas(){
+    const ids = [...document.querySelectorAll('.rx-ap-chk:checked')].map(c=>c.value);
+    if(!ids.length){ toast('Marca al menos una hembra','warn'); return; }
+    RA.nuevoLote(ids);
+  },
+  guardarLote(){
+    const nombre = document.getElementById('rx-nl-nombre').value.trim();
+    const prot = DB.get('iatf_protocolos').find(x=>String(x.id)===document.getElementById('rx-nl-prot').value);
+    const fechaInicio = document.getElementById('rx-nl-fecha').value;
+    const ids = [...document.querySelectorAll('.rx-nl-chk:checked')].map(c=>c.value);
+    if(!nombre || !prot || !fechaInicio){ toast('Completa nombre, protocolo y fecha','err'); return; }
+    if(!ids.length){ toast('Elige al menos una hembra','err'); return; }
+    const pajDef = document.getElementById('rx-nl-paj').value;
+    const ins = document.getElementById('rx-nl-ins').value.trim();
+    const hembras = ids.map(id=>{ const a = RA.animal(id); const cc = RA.ultimaCC(id);
+      return { animalId:id, label:animalLabel(a), cc: cc===null?'':cc, pajillaId:pajDef, inseminador:ins, fechaIA:'', dx:'' }; });
+    const l = DB.add('iatf_lotes', { nombre, fechaInicio, protocoloId:prot.id,
+      protocolo:{ nombre:prot.nombre, pasos:JSON.parse(JSON.stringify(prot.pasos||[])) },
+      pajillaDef:pajDef, inseminador:ins, costoHembra:RA.num(document.getElementById('rx-nl-costo').value), hechos:[], hembras });
+    if(!l) return;
+    log('iatf','NUEVO LOTE',`${nombre} · ${hembras.length} hembras · ${prot.nombre}`);
+    cerrarModal('m-ra-nlote');
+    toast(`✓ Lote creado con ${hembras.length} hembras`);
+    RA.render();
+    RA.verLote(l.id);
+  },
+  eliminarLote(id){
+    const l = DB.get('iatf_lotes').find(x=>x.id===id); if(!l) return;
+    if((l.hembras||[]).some(h=>h.fechaIA) && !confirm('Este lote ya tiene inseminaciones registradas. Al eliminarlo se borran también esos eventos de Reproducción y se devuelven las pajillas al termo. ¿Continuar?')) return;
+    if(!(l.hembras||[]).some(h=>h.fechaIA) && !confirm('¿Eliminar el lote '+l.nombre+'?')) return;
+    (l.hembras||[]).forEach(h=>{ RA.borrar('reproduccion',h.iaEventoId); RA.borrar('reproduccion',h.dxEventoId); RA.borrar('pajillas_mov',h.movId); });
+    DB.del('iatf_lotes', id);
+    log('iatf','ELIMINAR LOTE', l.nombre);
+    toast('Lote eliminado'); RA.render();
+  },
+  marcarPaso(loteId, i){
+    RA.upd('iatf_lotes', loteId, l=>{ l.hechos = l.hechos||[]; const k = l.hechos.indexOf(i); if(k>=0) l.hechos.splice(k,1); else l.hechos.push(i); });
+    RA.render(); if(document.getElementById('m-ra-lote').classList.contains('open')) RA.verLote(loteId);
+  },
+  hset(loteId, idx, campo, valor){
+    RA.upd('iatf_lotes', loteId, l=>{ const h = l.hembras[idx]; if(h) h[campo] = valor; });
+    if(campo==='pajillaId' || campo==='cc') RA.verLote(loteId);
+  },
+  quitarHembra(loteId, idx){
+    const l = DB.get('iatf_lotes').find(x=>x.id===loteId); const h = l?.hembras[idx]; if(!h) return;
+    if(h.fechaIA){ toast('Primero deshaz la IA de esta hembra','warn'); return; }
+    if(!confirm('¿Sacar a '+h.label+' del lote?')) return;
+    RA.upd('iatf_lotes', loteId, l=>l.hembras.splice(idx,1));
+    RA.verLote(loteId);
+  },
+  agregarHembras(loteId){
+    const l = DB.get('iatf_lotes').find(x=>x.id===loteId); if(!l) return;
+    const ya = new Set(l.hembras.map(h=>h.animalId));
+    const sel = document.getElementById('rx-lt-add'); const id = sel?.value; if(!id || ya.has(id)) return;
+    const a = RA.animal(id); const cc = RA.ultimaCC(id);
+    RA.upd('iatf_lotes', loteId, l=>l.hembras.push({ animalId:id, label:animalLabel(a), cc:cc===null?'':cc, pajillaId:l.pajillaDef||'', inseminador:l.inseminador||'', fechaIA:'', dx:'' }));
+    RA.verLote(loteId);
+  },
+  registrarIA(loteId, idx, enLote){
+    const l = DB.get('iatf_lotes').find(x=>x.id===loteId); if(!l) return false;
+    const h = l.hembras[idx]; if(!h || h.fechaIA) return false;
+    const p = RA.pajilla(h.pajillaId || l.pajillaDef);
+    if(!p){ if(!enLote) toast('Asigna la pajilla a '+h.label,'err'); return false; }
+    const c = RA.cfg(), pIA = RA.pasoIA(l), h0 = hoy();
+    const fp = pIA ? RA.fechaPaso(l, pIA) : h0;
+    const fecha = fp < h0 ? fp : h0;
+    const ev = DB.add('reproduccion', { fecha, tipo:'Inseminación artificial', vaca:h.label, toro:RA.pajTxt(p),
+      vacaId:h.animalId||null, toroId:resolverAnimalId(p.toro), result:'', crias:0, sexo:'', gest:c.gest,
+      costo:RA.num(p.costo)+RA.num(l.costoHembra), fechaParto:calcFechaFutura(fecha, c.gest),
+      obs:`IATF · lote ${l.nombre} · ${l.protocolo?.nombre||''}${h.inseminador?' · insemina '+h.inseminador:''}`, origen:'iatf', loteId:l.id });
+    const mv = DB.add('pajillas_mov', { pajillaId:p.id, fecha, cant:-1, motivo:'IATF', ref:`${l.nombre} · ${h.label}` });
+    RA.upd('iatf_lotes', loteId, x=>{ Object.assign(x.hembras[idx], { fechaIA:fecha, iaEventoId:ev?.id, movId:mv?.id, pajillaId:p.id, toro:p.toro, costoPajilla:RA.num(p.costo), inseminador:h.inseminador||l.inseminador||'' }); });
+    if(RA.stock(p.id) < 0) toast('⚠ El termo queda en negativo para '+p.toro+'. Registra la entrada de pajillas.','warn');
+    log('iatf','IA',`${h.label} · ${RA.pajTxt(p)} · ${l.nombre}`);
+    if(!enLote){ toast(`✓ IA registrada · parto est. ${fFecha(calcFechaFutura(fecha,c.gest))}`); RA.verLote(loteId); }
+    return true;
+  },
+  iaTodas(loteId){
+    const l = DB.get('iatf_lotes').find(x=>x.id===loteId); if(!l) return;
+    const pend = l.hembras.map((h,i)=>({h,i})).filter(x=>!x.h.fechaIA);
+    if(!pend.length){ toast('Todas ya están inseminadas'); return; }
+    if(!confirm(`¿Registrar la IA de ${pend.length} hembra(s)?`)) return;
+    let ok = 0; pend.forEach(x=>{ if(RA.registrarIA(loteId, x.i, true)) ok++; });
+    const falta = pend.length-ok;
+    toast(`✓ ${ok} IA registradas${falta?` · ${falta} sin pajilla asignada`:''}`, falta?'warn':'ok');
+    RA.verLote(loteId);
+  },
+  deshacerIA(loteId, idx){
+    const l = DB.get('iatf_lotes').find(x=>x.id===loteId); const h = l?.hembras[idx]; if(!h?.fechaIA) return;
+    if(!confirm('¿Deshacer la IA de '+h.label+'? Se borra el evento y la pajilla vuelve al termo.')) return;
+    RA.borrar('reproduccion',h.iaEventoId); RA.borrar('reproduccion',h.dxEventoId); RA.borrar('pajillas_mov',h.movId);
+    RA.upd('iatf_lotes', loteId, x=>{ Object.assign(x.hembras[idx], { fechaIA:'', iaEventoId:'', movId:'', dx:'', fechaDx:'', dxEventoId:'' }); });
+    log('iatf','DESHACER IA', h.label);
+    RA.verLote(loteId);
+  },
+  // Diagnóstico genérico (IATF y transferencias). 'reg' es el objeto que guarda dx/fechaDx/dxEventoId;
+  // 'servId' el evento de servicio en Reproducción; 'fechaServ' para recalcular el parto.
+  aplicarDx(reg, servId, fechaServ, gestDias, val, contexto){
+    RA.borrar('reproduccion', reg.dxEventoId);
+    reg.dxEventoId = ''; reg.dx = val; reg.fechaDx = val ? hoy() : '';
+    if(val){
+      const res = val==='Preñada' ? 'Positiva (preñada)' : val==='Vacía' ? 'Negativa (vacía)' : 'Dudosa';
+      const ev = DB.add('reproduccion', { fecha:hoy(), tipo:'Diagnóstico preñez', vaca:reg.label, toro:'', vacaId:reg.animalId||reg.receptoraId||null, toroId:null,
+        result:res, crias:0, sexo:'', gest:0, costo:0, fechaParto:'', obs:contexto, origen:'iatf' });
+      reg.dxEventoId = ev?.id || '';
+    }
+    // El parto esperado del servicio se apaga si queda vacía y se recupera si se corrige
+    RA.upd('reproduccion', servId, s=>{ s.fechaParto = val==='Vacía' ? '' : calcFechaFutura(fechaServ, gestDias); });
+  },
+  setDx(loteId, idx, val){
+    const l = DB.get('iatf_lotes').find(x=>x.id===loteId); const h = l?.hembras[idx]; if(!h) return;
+    if(!h.fechaIA){ toast('Primero registra la IA','warn'); RA.verLote(loteId); return; }
+    const reg = { ...h };
+    RA.aplicarDx(reg, h.iaEventoId, h.fechaIA, RA.cfg().gest, val, 'Diagnóstico IATF · lote '+l.nombre);
+    RA.upd('iatf_lotes', loteId, x=>{ Object.assign(x.hembras[idx], { dx:reg.dx, fechaDx:reg.fechaDx, dxEventoId:reg.dxEventoId }); });
+    log('iatf','DIAGNÓSTICO',`${h.label}: ${val||'borrado'}`);
+    toast(val ? `✓ ${h.label}: ${val}` : 'Diagnóstico borrado');
+    RA.verLote(loteId);
+  },
+  verLote(id){
+    const l = DB.get('iatf_lotes').find(x=>x.id===id); if(!l) return;
+    const h0 = hoy(), hechos = l.hechos||[];
+    document.getElementById('rx-lote-tit').textContent = l.nombre;
+    const pasos = (l.protocolo?.pasos||[]).map((p,i)=>{
+      const f = RA.fechaPaso(l,p), hecho = hechos.includes(i) || (p.esIA && l.hembras.length && l.hembras.every(h=>h.fechaIA));
+      const col = hecho ? 'var(--verde3)' : f<h0 ? 'var(--rojo)' : f===h0 ? 'var(--naranja)' : 'var(--gris)';
+      return `<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--gris3);font-size:13px">
+        <input type="checkbox" ${hecho?'checked':''} ${p.esIA?'disabled title="Se marca solo al registrar la IA"':''} onchange="RA.marcarPaso('${l.id}',${i})" style="width:18px;height:18px">
+        <div style="min-width:78px;font-weight:700;color:${col}">${fFecha(f)}<div style="font-size:10px;font-weight:600">Día ${p.dia}</div></div>
+        <div style="flex:1">${p.esIA?'💉 ':''}${esc(p.accion)}</div></div>`;
+    }).join('');
+    const opDx = v => ['','Preñada','Vacía','Dudosa'].map(o=>`<option ${o===v?'selected':''} value="${o}">${o||'—'}</option>`).join('');
+    const filas = l.hembras.map((h,i)=>{
+      const a = RA.animal(h.animalId), er = a ? RA.estadoRepro(a) : null;
+      const dxFecha = h.fechaIA ? calcFechaFutura(h.fechaIA, RA.cfg().dxDias) : '';
+      const lab = t => `<div style="font-size:10px;font-weight:700;color:var(--gris);text-transform:uppercase">${t}</div>`;
+      return `<div style="border:1px solid var(--gris2);border-radius:var(--r);padding:10px;margin-bottom:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div><strong>${esc(h.label)}</strong>${er&&er.dpp!==null?` <span style="font-size:11px;color:var(--gris)">· ${er.dpp} d posparto</span>`:''}</div>
+          ${h.fechaIA?`<span class="badge ${h.dx==='Preñada'?'bv':h.dx==='Vacía'?'br':'bt'}">${h.dx||'IA '+fFecha(h.fechaIA)}</span>`:`<button class="btn btn-d btn-sm" onclick="RA.quitarHembra('${l.id}',${i})">✕</button>`}
+        </div>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;align-items:flex-end">
+          <div>${lab('CC')}<input type="number" step="0.25" min="1" max="5" value="${h.cc??''}" style="width:70px" inputmode="decimal" onchange="RA.hset('${l.id}',${i},'cc',this.value)"></div>
+          <div style="flex:1;min-width:140px">${lab('Pajilla')}${h.fechaIA ? `<div style="font-size:13px;padding:6px 0">${esc(RA.pajTxt(RA.pajilla(h.pajillaId))||h.toro||'—')}</div>`
+            : `<select style="width:100%" onchange="RA.hset('${l.id}',${i},'pajillaId',this.value)">${RA.opcionesPajilla(h.pajillaId)}</select>`}</div>
+          <div style="flex:1;min-width:110px">${lab('Inseminador')}${h.fechaIA ? `<div style="font-size:13px;padding:6px 0">${esc(h.inseminador||'—')}</div>` : `<input type="text" value="${esc(h.inseminador||'')}" style="width:100%" onchange="RA.hset('${l.id}',${i},'inseminador',this.value.trim())">`}</div>
+          ${h.fechaIA
+            ? `<div>${lab('IA')}<div style="display:flex;gap:4px;align-items:center"><span style="font-size:13px">${fFecha(h.fechaIA)}</span><button class="btn btn-s btn-sm" title="Deshacer IA" onclick="RA.deshacerIA('${l.id}',${i})">↺</button></div></div>
+               <div>${lab('Diagnóstico')}<select onchange="RA.setDx('${l.id}',${i},this.value)">${opDx(h.dx||'')}</select>${!h.dx?`<div style="font-size:10px;color:var(--gris)">desde ${fFecha(dxFecha)}</div>`:''}</div>`
+            : `<button class="btn btn-p btn-sm" onclick="RA.registrarIA('${l.id}',${i})">💉 Registrar IA</button>`}
+        </div>
+      </div>`;
+    }).join('');
+    const ya = new Set(l.hembras.map(h=>h.animalId));
+    const disp = RA.hembras().filter(a=>!ya.has(a.id));
+    const n = l.hembras.length, ia = l.hembras.filter(h=>h.fechaIA).length, dx = l.hembras.filter(h=>h.dx).length, pr = l.hembras.filter(h=>h.dx==='Preñada').length;
+    document.getElementById('rxLoteDet').innerHTML = `
+      <div style="font-size:12px;color:var(--gris);margin-bottom:10px">${esc(l.protocolo?.nombre||'')} · Día 0: ${fFecha(l.fechaInicio)} · ${n} hembras · ${ia} inseminadas · ${dx} con diagnóstico${dx?` · <strong style="color:var(--verde3)">${pr} preñadas (${RA.pct(pr,dx)})</strong>`:''}</div>
+      <div class="card" style="margin-bottom:12px"><div class="card-h"><span class="card-t">Calendario del protocolo</span></div>${pasos||'<div style="font-size:13px;color:var(--gris)">El protocolo no tiene pasos.</div>'}</div>
+      <div class="card"><div class="card-h"><span class="card-t">Hembras</span>${ia<n?`<button class="btn btn-p btn-sm" onclick="RA.iaTodas('${l.id}')">💉 IA a todas las pendientes</button>`:''}</div>
+        ${filas||'<div style="font-size:13px;color:var(--gris)">Sin hembras.</div>'}
+        ${disp.length?`<div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap"><select id="rx-lt-add" style="flex:1;min-width:180px"><option value="">Agregar hembra...</option>${disp.map(a=>`<option value="${a.id}">${esc(animalLabel(a))} · ${esc(RA.aptitud(a).txt)}</option>`).join('')}</select><button class="btn btn-s btn-sm" onclick="RA.agregarHembras('${l.id}')">+ Agregar</button></div>`:''}
+      </div>
+      <div style="margin-top:12px;text-align:right"><button class="btn btn-d btn-sm" onclick="RA.eliminarLote('${l.id}');cerrarModal('m-ra-lote')">Eliminar lote</button></div>`;
+    abrirModal('m-ra-lote');
+  },
+  renderLotes(){
+    const el = document.getElementById('rxLotes'); if(!el) return;
+    const ls = [...DB.get('iatf_lotes')].sort((a,b)=>b.fechaInicio.localeCompare(a.fechaInicio));
+    const bdg = { 'En curso':'bt', 'Esperando diagnóstico':'bt', 'Cerrado':'bv', 'Sin hembras':'bg' };
+    el.innerHTML = ls.length ? `<table><thead><tr><th>Lote</th><th>Día 0</th><th>Protocolo</th><th class="tc">Hembras</th><th class="tc">Preñez</th><th>Estado</th><th></th></tr></thead><tbody>
+      ${ls.map(l=>{ const dx=l.hembras.filter(h=>h.dx).length, pr=l.hembras.filter(h=>h.dx==='Preñada').length, est=RA.estadoLote(l);
+        return `<tr style="cursor:pointer" onclick="RA.verLote('${l.id}')"><td><strong>${esc(l.nombre)}</strong></td><td>${fFecha(l.fechaInicio)}</td><td style="font-size:11px">${esc(l.protocolo?.nombre||'')}</td>
+        <td class="tc">${l.hembras.length}</td><td class="tc">${dx?`${pr}/${dx} · ${RA.pct(pr,dx)}`:'—'}</td><td><span class="badge ${bdg[est]}">${est}</span></td><td><button class="btn btn-s btn-sm">Abrir</button></td></tr>`; }).join('')}
+      </tbody></table>` : `<table><tbody>${eRow('Aún no hay lotes. Crea el primero desde aquí o desde "Hembras aptas".')}</tbody></table>`;
+  },
+
+  // ── hembras aptas ──
+  renderAptas(){
+    const el = document.getElementById('rxAptas'); if(!el) return;
+    const c = RA.cfg();
+    [['rx-cfg-dpp',c.dppMin],['rx-cfg-cc',c.ccMin],['rx-cfg-edad',c.edadNovilla],['rx-cfg-gest',c.gest],['rx-cfg-dx',c.dxDias]].forEach(([id,v])=>{ const e=document.getElementById(id); if(e && document.activeElement!==e) e.value=v; });
+    const lista = RA.hembras().map(a=>({a, ap:RA.aptitud(a)})).sort((x,y)=>(y.ap.ok-x.ap.ok) || animalLabel(x.a).localeCompare(animalLabel(y.a)));
+    document.getElementById('rxAptasN').textContent = lista.filter(x=>x.ap.ok).length;
+    el.innerHTML = lista.length ? `<table><thead><tr><th></th><th>Hembra</th><th>Raza</th><th>Edad</th><th>Posparto</th><th>CC</th><th>Último servicio</th><th>Aptitud</th></tr></thead><tbody>
+      ${lista.map(({a,ap})=>`<tr>
+        <td>${ap.ok?`<input type="checkbox" class="rx-ap-chk" value="${a.id}" style="width:18px;height:18px">`:''}</td>
+        <td><strong>${esc(animalLabel(a))}</strong></td><td style="font-size:11px">${esc(a.raza||'—')}</td>
+        <td style="font-size:11px">${ap.em===null?'—':ap.em+' m'}</td>
+        <td style="font-size:11px">${ap.er.dpp===null?'—':ap.er.dpp+' d'}</td>
+        <td style="font-size:11px">${ap.cc===null?'—':ap.cc}</td>
+        <td style="font-size:11px">${ap.er.ultServ?esc(ap.er.ultServ.tipo)+' · '+fFecha(ap.er.ultServ.fecha):'—'}</td>
+        <td><span class="badge ${ap.cls}">${esc(ap.txt)}</span></td></tr>`).join('')}
+      </tbody></table>` : `<table><tbody>${eRow('No hay hembras activas de 12 meses o más con ficha individual.')}</tbody></table>`;
+  },
+
+  // ── termo ──
+  abrirPajilla(id){
+    const p = RA.pajilla(id);
+    document.getElementById('rx-pj-tit').textContent = p ? 'Editar '+p.toro : 'Nuevo toro / pajilla';
+    document.getElementById('rx-pj-id').value = p?.id || '';
+    [['toro','toro'],['raza','raza'],['cod','codigo'],['prov','proveedor'],['costo','costo'],['obs','obs']].forEach(([k,f])=>{ document.getElementById('rx-pj-'+k).value = p ? (p[f]??'') : ''; });
+    document.getElementById('rx-pj-cant').value = '';
+    document.getElementById('rx-pj-cant-g').style.display = p ? 'none' : '';
+    activarAutocompleteAnimal('rx-pj-toro');
+    abrirModal('m-ra-paj');
+  },
+  guardarPajilla(){
+    const id = document.getElementById('rx-pj-id').value;
+    const g = k => document.getElementById('rx-pj-'+k).value.trim();
+    const d = { toro:g('toro'), raza:g('raza'), codigo:g('cod'), proveedor:g('prov'), costo:RA.num(g('costo')), obs:g('obs') };
+    if(!d.toro){ toast('Escribe el nombre del toro','err'); return; }
+    if(id){ RA.upd('pajillas', id, p=>Object.assign(p,d)); log('iatf','EDITAR PAJILLA',d.toro); }
+    else {
+      const p = DB.add('pajillas', d); const n = parseInt(g('cant'))||0;
+      if(p && n>0) DB.add('pajillas_mov', { pajillaId:p.id, fecha:hoy(), cant:n, motivo:'Entrada inicial', ref:d.proveedor||'' });
+      log('iatf','NUEVA PAJILLA',`${d.toro} · ${n}`);
+    }
+    cerrarModal('m-ra-paj'); toast('✓ Termo actualizado'); RA.render();
+  },
+  abrirMov(pid){
+    const p = RA.pajilla(pid); if(!p) return;
+    document.getElementById('rx-mv-tit').textContent = 'Movimiento · '+p.toro;
+    document.getElementById('rx-mv-paj').value = pid;
+    document.getElementById('rx-mv-tipo').value = '1';
+    document.getElementById('rx-mv-cant').value = 1;
+    document.getElementById('rx-mv-fecha').value = hoy();
+    document.getElementById('rx-mv-mot').value = '';
+    abrirModal('m-ra-mov');
+  },
+  guardarMov(){
+    const pid = document.getElementById('rx-mv-paj').value;
+    const n = parseInt(document.getElementById('rx-mv-cant').value)||0;
+    const sg = parseInt(document.getElementById('rx-mv-tipo').value);
+    const fecha = document.getElementById('rx-mv-fecha').value || hoy();
+    if(n<=0){ toast('La cantidad debe ser mayor que cero','err'); return; }
+    DB.add('pajillas_mov', { pajillaId:pid, fecha, cant:n*sg, motivo:document.getElementById('rx-mv-mot').value.trim() || (sg>0?'Entrada':'Salida'), ref:'' });
+    log('iatf','MOV TERMO',`${RA.pajilla(pid)?.toro} ${sg>0?'+':'-'}${n}`);
+    cerrarModal('m-ra-mov'); toast('✓ Movimiento registrado'); RA.render();
+  },
+  eliminarPajilla(id){
+    if(DB.get('pajillas_mov').some(m=>String(m.pajillaId)===String(id) && m.cant<0)){ toast('Este toro ya tiene usos registrados; no se puede borrar','warn'); return; }
+    if(!confirm('¿Eliminar este toro del termo?')) return;
+    DB.get('pajillas_mov').filter(m=>String(m.pajillaId)===String(id)).forEach(m=>DB.del('pajillas_mov',m.id));
+    DB.del('pajillas', id); RA.render();
+  },
+  renderTermo(){
+    const el = document.getElementById('rxTermo'); if(!el) return;
+    const ps = RA.pajillas(), mv = DB.get('pajillas_mov');
+    el.innerHTML = ps.length ? `<table><thead><tr><th>Toro</th><th>Raza</th><th>Registro</th><th class="tc">Existencia</th><th class="tc">Usadas</th><th class="tr">Costo/pajilla</th><th></th></tr></thead><tbody>
+      ${ps.map(p=>{ const s=RA.stock(p.id), u=-mv.filter(m=>String(m.pajillaId)===String(p.id)&&m.cant<0).reduce((a,m)=>a+Number(m.cant),0);
+        return `<tr><td><strong>${esc(p.toro)}</strong>${p.obs?`<div style="font-size:10px;color:var(--gris)">${esc(p.obs)}</div>`:''}</td><td style="font-size:11px">${esc(p.raza||'—')}</td><td style="font-size:11px">${esc(p.codigo||'—')}</td>
+        <td class="tc"><span class="badge ${s<=0?'br':s<=3?'bt':'bv'}">${s}</span></td><td class="tc">${u}</td><td class="tr" style="font-size:11px">${p.costo?fCOP(p.costo):'—'}</td>
+        <td style="white-space:nowrap"><button class="btn btn-p btn-sm" onclick="RA.abrirMov('${p.id}')">± Mov.</button> <button class="btn btn-s btn-sm" onclick="RA.abrirPajilla('${p.id}')">✎</button> <button class="btn btn-d btn-sm" onclick="RA.eliminarPajilla('${p.id}')">✕</button></td></tr>`; }).join('')}
+      </tbody></table>` : `<table><tbody>${eRow('El termo está vacío. Agrega los toros y las pajillas que tienes.')}</tbody></table>`;
+    const ms = [...mv].sort((a,b)=>b.fecha.localeCompare(a.fecha)).slice(0,40);
+    document.getElementById('rxTermoMov').innerHTML = ms.length ? `<table><thead><tr><th>Fecha</th><th>Toro</th><th class="tc">Cant.</th><th>Motivo</th><th>Referencia</th></tr></thead><tbody>
+      ${ms.map(m=>`<tr><td>${fFecha(m.fecha)}</td><td>${esc(RA.pajilla(m.pajillaId)?.toro||'—')}</td><td class="tc" style="font-weight:700;color:${m.cant<0?'var(--rojo)':'var(--verde3)'}">${m.cant>0?'+':''}${m.cant}</td><td style="font-size:11px">${esc(m.motivo||'')}</td><td style="font-size:11px">${esc(m.ref||'')}</td></tr>`).join('')}
+      </tbody></table>` : `<table><tbody>${eRow('Sin movimientos.')}</tbody></table>`;
+  },
+
+  // ── protocolos ──
+  abrirProt(id){
+    const p = id ? DB.get('iatf_protocolos').find(x=>String(x.id)===String(id)) : null;
+    document.getElementById('rx-pr-tit').textContent = p ? 'Editar protocolo' : 'Nuevo protocolo';
+    document.getElementById('rx-pr-id').value = p?.id || '';
+    document.getElementById('rx-pr-nombre').value = p?.nombre || '';
+    document.getElementById('rx-pr-desc').value = p?.desc || '';
+    document.getElementById('rx-pr-costo').value = p?.costo || '';
+    RA._pasos = p ? JSON.parse(JSON.stringify(p.pasos||[])) : [{dia:0,accion:''},{dia:8,accion:''},{dia:10,accion:'IATF',esIA:true}];
+    RA.protPintar();
+    abrirModal('m-ra-prot');
+  },
+  protLeer(){
+    document.querySelectorAll('.rx-pr-row').forEach((row,i)=>{
+      RA._pasos[i] = { dia:parseInt(row.querySelector('.rx-pr-dia').value)||0, accion:row.querySelector('.rx-pr-acc').value.trim(), esIA:row.querySelector('.rx-pr-ia').checked };
+    });
+  },
+  protPintar(){
+    document.getElementById('rxPrPasos').innerHTML = RA._pasos.map((p,i)=>`
+      <div class="rx-pr-row" style="display:flex;gap:6px;align-items:center;margin-top:6px">
+        <input type="number" class="rx-pr-dia" value="${p.dia}" style="width:62px" inputmode="numeric" title="Día">
+        <input type="text" class="rx-pr-acc" value="${esc(p.accion||'')}" style="flex:1" placeholder="Qué se hace">
+        <label style="font-size:11px;display:flex;align-items:center;gap:3px;white-space:nowrap"><input type="radio" name="rx-pr-ia" class="rx-pr-ia" ${p.esIA?'checked':''}>IA</label>
+        <button class="btn btn-d btn-sm" onclick="RA.protLeer();RA._pasos.splice(${i},1);RA.protPintar()">✕</button>
+      </div>`).join('');
+  },
+  protAddPaso(){ RA.protLeer(); const u = RA._pasos[RA._pasos.length-1]; RA._pasos.push({dia:(u?u.dia:0)+1, accion:''}); RA.protPintar(); },
+  guardarProt(){
+    RA.protLeer();
+    const id = document.getElementById('rx-pr-id').value;
+    const pasos = RA._pasos.filter(p=>p.accion).sort((a,b)=>a.dia-b.dia);
+    const d = { nombre:document.getElementById('rx-pr-nombre').value.trim(), desc:document.getElementById('rx-pr-desc').value.trim(), costo:RA.num(document.getElementById('rx-pr-costo').value), pasos };
+    if(!d.nombre){ toast('Ponle nombre al protocolo','err'); return; }
+    if(!pasos.length){ toast('Agrega al menos un paso','err'); return; }
+    if(!pasos.some(p=>p.esIA)) toast('Ojo: ningún paso está marcado como IA','warn');
+    if(id) RA.upd('iatf_protocolos', id, p=>Object.assign(p,d)); else DB.add('iatf_protocolos', d);
+    log('iatf', id?'EDITAR PROTOCOLO':'NUEVO PROTOCOLO', d.nombre);
+    cerrarModal('m-ra-prot'); toast('✓ Protocolo guardado'); RA.render();
+  },
+  eliminarProt(id){
+    if(!confirm('¿Eliminar este protocolo? Los lotes que ya lo usaron no cambian.')) return;
+    DB.del('iatf_protocolos', id); RA.render();
+  },
+  renderProt(){
+    const el = document.getElementById('rxProt'); if(!el) return;
+    const ps = DB.get('iatf_protocolos');
+    el.innerHTML = ps.length ? ps.map(p=>`<div style="border:1px solid var(--gris2);border-radius:var(--r);padding:12px;margin-bottom:10px">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><div><strong>${esc(p.nombre)}</strong>${p.desc?`<div style="font-size:11px;color:var(--gris)">${esc(p.desc)}</div>`:''}${p.costo?`<div style="font-size:11px;color:var(--gris)">Hormonas: ${fCOP(p.costo)} por hembra</div>`:''}</div>
+      <div style="white-space:nowrap"><button class="btn btn-s btn-sm" onclick="RA.abrirProt('${p.id}')">✎</button> <button class="btn btn-d btn-sm" onclick="RA.eliminarProt('${p.id}')">✕</button></div></div>
+      ${(p.pasos||[]).map(s=>`<div style="display:flex;gap:10px;font-size:12px;padding:4px 0"><span class="badge ${s.esIA?'bv':'bg'}" style="min-width:48px;text-align:center">Día ${s.dia}</span><span>${esc(s.accion)}</span></div>`).join('')}
+    </div>`).join('') : '<div style="font-size:13px;color:var(--gris)">Sin protocolos.</div>';
+  },
+
+  // ── FIV / transferencia de embriones ──
+  abrirFiv(id){
+    const f = id ? DB.get('fiv').find(x=>x.id===id) : null;
+    document.getElementById('rx-fv-tit').textContent = f ? 'Aspiración · '+f.donadora : 'Nueva aspiración / FIV';
+    document.getElementById('rx-fv-id').value = f?.id || '';
+    document.getElementById('rx-fv-estado').value = f?.estado || 'Programada';
+    document.getElementById('rx-fv-fecha').value = f?.fecha || hoy();
+    document.getElementById('rx-fv-don').value = f?.donadora || '';
+    document.getElementById('rx-fv-paj').innerHTML = RA.opcionesPajilla(f?.pajillaId||'', 'Sin definir');
+    document.getElementById('rx-fv-npaj').value = f ? (f.nPajillas??1) : 1;
+    [['lab','laboratorio'],['ovo','ovocitos'],['via','viables'],['emb','embriones'],['costo','costo'],['obs','obs']].forEach(([k,c])=>{ document.getElementById('rx-fv-'+k).value = f ? (f[c]??'') : ''; });
+    activarAutocompleteAnimal('rx-fv-don');
+    RA.fivEstadoCambio();
+    abrirModal('m-ra-fiv');
+  },
+  fivEstadoCambio(){
+    const real = document.getElementById('rx-fv-estado').value==='Realizada';
+    document.querySelectorAll('.rx-fv-res').forEach(e=>e.style.display = real ? '' : 'none');
+  },
+  guardarFiv(){
+    const id = document.getElementById('rx-fv-id').value;
+    const g = k => document.getElementById('rx-fv-'+k).value.trim();
+    const donadora = g('don'), fecha = g('fecha'), estado = g('estado');
+    if(!donadora || !fecha){ toast('Donadora y fecha son obligatorias','err'); return; }
+    const p = RA.pajilla(g('paj'));
+    const d = { estado, fecha, donadora, donadoraId:resolverAnimalId(donadora), pajillaId:p?.id||'', toro:p?.toro||'', nPajillas:parseInt(g('npaj'))||0,
+      laboratorio:g('lab'), ovocitos:parseInt(g('ovo'))||0, viables:parseInt(g('via'))||0, embriones:parseInt(g('emb'))||0, costo:RA.num(g('costo')), obs:g('obs') };
+    if(estado==='Realizada' && d.viables>d.ovocitos){ toast('Los viables no pueden superar los ovocitos totales','err'); return; }
+    const prev = id ? DB.get('fiv').find(x=>x.id===id) : null;
+    if(prev && estado==='Realizada' && (prev.transf||[]).length > d.embriones){ toast(`Ya hay ${prev.transf.length} transferencias; los embriones no pueden ser menos`,'err'); return; }
+    // Rehacer los registros que dependen de la aspiración (evento OPU y salida de pajillas)
+    if(prev){ RA.borrar('reproduccion', prev.aspEventoId); RA.borrar('pajillas_mov', prev.movId); }
+    d.aspEventoId = ''; d.movId = '';
+    if(estado==='Realizada'){
+      const ev = DB.add('reproduccion', { fecha, tipo:'Aspiración (OPU)', vaca:donadora, toro:d.toro, vacaId:d.donadoraId, toroId:resolverAnimalId(d.toro), result:'', crias:0, sexo:'', gest:0, costo:d.costo, fechaParto:'',
+        obs:`FIV · ${d.ovocitos} ovocitos, ${d.viables} viables, ${d.embriones} embriones${d.laboratorio?' · '+d.laboratorio:''}`, origen:'fiv' });
+      d.aspEventoId = ev?.id || '';
+      if(p && d.nPajillas>0){ const mv = DB.add('pajillas_mov', { pajillaId:p.id, fecha, cant:-d.nPajillas, motivo:'FIV', ref:donadora }); d.movId = mv?.id || ''; }
+    }
+    if(prev) RA.upd('fiv', id, f=>Object.assign(f,d)); else DB.add('fiv', { ...d, transf:[] });
+    log('fiv', prev?'EDITAR':'NUEVA', `${donadora} · ${estado} · ${fFecha(fecha)}`);
+    cerrarModal('m-ra-fiv'); toast('✓ Aspiración guardada'); RA.render();
+  },
+  eliminarFiv(id){
+    const f = DB.get('fiv').find(x=>x.id===id); if(!f) return;
+    if(!confirm(`¿Eliminar la aspiración de ${f.donadora}${(f.transf||[]).length?' y sus '+f.transf.length+' transferencias':''}?`)) return;
+    RA.borrar('reproduccion', f.aspEventoId); RA.borrar('pajillas_mov', f.movId);
+    (f.transf||[]).forEach(t=>{ RA.borrar('reproduccion', t.eventoId); RA.borrar('reproduccion', t.dxEventoId); });
+    DB.del('fiv', id); log('fiv','ELIMINAR', f.donadora); RA.render();
+  },
+  abrirTE(fivId){
+    const f = DB.get('fiv').find(x=>x.id===fivId); if(!f) return;
+    if((f.transf||[]).length >= f.embriones){ toast('No quedan embriones de esta aspiración','warn'); return; }
+    document.getElementById('rx-te-fiv').value = fivId;
+    document.getElementById('rx-te-rec').value = '';
+    document.getElementById('rx-te-fecha').value = hoy();
+    document.getElementById('rx-te-tipo').value = (f.fecha && RA.dias(f.fecha, hoy())>8) ? 'Vitrificado' : 'Fresco';
+    document.getElementById('rx-te-costo').value = '';
+    activarAutocompleteAnimal('rx-te-rec');
+    abrirModal('m-ra-te');
+  },
+  guardarTE(){
+    const fivId = document.getElementById('rx-te-fiv').value;
+    const f = DB.get('fiv').find(x=>x.id===fivId); if(!f) return;
+    const label = document.getElementById('rx-te-rec').value.trim(), fecha = document.getElementById('rx-te-fecha').value;
+    if(!label || !fecha){ toast('Receptora y fecha son obligatorias','err'); return; }
+    const receptoraId = resolverAnimalId(label);
+    if(!receptoraId && !confirm(`"${label}" no tiene ficha en Animales. ¿Guardar la transferencia igual?`)) return;
+    const er = receptoraId ? RA.estadoRepro(RA.animal(receptoraId)) : null;
+    if(er && er.estado!=='Vacía' && !confirm(`${label} figura como ${er.estado==='Preñada'?'PREÑADA':'servida sin diagnóstico'} (${er.ultServ?.tipo} ${fFecha(er.ultServ?.fecha)}). ¿Transferir igual?`)) return;
+    const gest = RA.cfg().gest - 7;  // el embrión se transfiere con 7 días
+    const ev = DB.add('reproduccion', { fecha, tipo:'Transferencia de embrión', vaca:label, toro:`Embrión ${f.donadora} × ${f.toro||'?'}`, vacaId:receptoraId, toroId:resolverAnimalId(f.toro),
+      result:'', crias:0, sexo:'', gest, costo:RA.num(document.getElementById('rx-te-costo').value), fechaParto:calcFechaFutura(fecha, gest),
+      obs:`TE ${document.getElementById('rx-te-tipo').value} · donadora ${f.donadora}`, origen:'fiv', madreGenetica:f.donadoraId||'' });
+    RA.upd('fiv', fivId, x=>{ x.transf = x.transf||[]; x.transf.push({ receptoraId, label, fecha, tipo:document.getElementById('rx-te-tipo').value, costo:RA.num(document.getElementById('rx-te-costo').value), eventoId:ev?.id||'', dx:'' }); });
+    log('fiv','TRANSFERENCIA',`${f.donadora} → ${label}`);
+    cerrarModal('m-ra-te'); toast(`✓ Transferido a ${label} · parto est. ${fFecha(calcFechaFutura(fecha,gest))}`); RA.render();
+  },
+  dxTE(fivId, i, val){
+    const f = DB.get('fiv').find(x=>x.id===fivId); const t = f?.transf?.[i]; if(!t) return;
+    const reg = { ...t };
+    RA.aplicarDx(reg, t.eventoId, t.fecha, RA.cfg().gest-7, val, `Diagnóstico TE · embrión de ${f.donadora}`);
+    RA.upd('fiv', fivId, x=>{ Object.assign(x.transf[i], { dx:reg.dx, fechaDx:reg.fechaDx, dxEventoId:reg.dxEventoId }); });
+    log('fiv','DIAGNÓSTICO TE',`${t.label}: ${val||'borrado'}`);
+    toast(val ? `✓ ${t.label}: ${val}` : 'Diagnóstico borrado'); RA.render();
+  },
+  quitarTE(fivId, i){
+    const f = DB.get('fiv').find(x=>x.id===fivId); const t = f?.transf?.[i]; if(!t) return;
+    if(!confirm('¿Borrar la transferencia a '+t.label+'?')) return;
+    RA.borrar('reproduccion', t.eventoId); RA.borrar('reproduccion', t.dxEventoId);
+    RA.upd('fiv', fivId, x=>x.transf.splice(i,1)); RA.render();
+  },
+  renderFiv(){
+    const el = document.getElementById('rxFiv'); if(!el) return;
+    const fs = [...DB.get('fiv')].sort((a,b)=>b.fecha.localeCompare(a.fecha));
+    const opDx = v => ['','Preñada','Vacía','Dudosa'].map(o=>`<option ${o===v?'selected':''} value="${o}">${o||'—'}</option>`).join('');
+    const dxD = RA.cfg().dxDias - 7;
+    el.innerHTML = fs.length ? fs.map(f=>{
+      const real = f.estado==='Realizada', ts = f.transf||[], quedan = (f.embriones||0) - ts.length, pr = ts.filter(t=>t.dx==='Preñada').length, cd = ts.filter(t=>t.dx).length;
+      return `<div style="border:1px solid var(--gris2);border-radius:var(--r);padding:12px;margin-bottom:10px">
+        <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+          <div><strong>${esc(f.donadora)}</strong> <span class="badge ${real?'bv':'bt'}">${esc(f.estado)}</span>
+            <div style="font-size:12px;color:var(--gris)">${fFecha(f.fecha)}${f.toro?' · toro '+esc(f.toro):''}${f.laboratorio?' · '+esc(f.laboratorio):''}${f.costo?' · '+fCOP(f.costo):''}</div></div>
+          <div style="white-space:nowrap"><button class="btn btn-s btn-sm" onclick="RA.abrirFiv('${f.id}')">✎</button> <button class="btn btn-d btn-sm" onclick="RA.eliminarFiv('${f.id}')">✕</button></div>
+        </div>
+        ${real?`<div class="kpi-g" style="margin:10px 0 6px;grid-template-columns:repeat(auto-fit,minmax(90px,1fr))">
+          <div class="kpi"><div class="kpi-l">Ovocitos</div><div class="kpi-v">${f.ovocitos||0}</div><div class="kpi-s">${f.viables||0} viables</div></div>
+          <div class="kpi" style="--ac:var(--tierra)"><div class="kpi-l">Embriones</div><div class="kpi-v">${f.embriones||0}</div><div class="kpi-s">${RA.pct(f.embriones,f.viables)} de viables</div></div>
+          <div class="kpi" style="--ac:#3B82F6"><div class="kpi-l">Transferidos</div><div class="kpi-v">${ts.length}</div><div class="kpi-s">${quedan} disponibles</div></div>
+          <div class="kpi" style="--ac:var(--verde3)"><div class="kpi-l">Preñeces</div><div class="kpi-v">${pr}</div><div class="kpi-s">${cd?RA.pct(pr,cd)+' de diagnosticadas':'sin diagnóstico'}</div></div>
+        </div>
+        ${ts.length?`<div class="tw"><table><thead><tr><th>Receptora</th><th>Transferencia</th><th>Embrión</th><th>Parto est.</th><th>Diagnóstico</th><th></th></tr></thead><tbody>
+          ${ts.map((t,i)=>`<tr><td><strong>${esc(t.label)}</strong></td><td>${fFecha(t.fecha)}</td><td style="font-size:11px">${esc(t.tipo)}</td>
+            <td style="font-size:11px">${t.dx==='Vacía'?'—':fFecha(calcFechaFutura(t.fecha,RA.cfg().gest-7))}</td>
+            <td><select onchange="RA.dxTE('${f.id}',${i},this.value)">${opDx(t.dx||'')}</select>${!t.dx?`<div style="font-size:10px;color:var(--gris)">desde ${fFecha(calcFechaFutura(t.fecha,dxD))}</div>`:''}</td>
+            <td><button class="btn btn-d btn-sm" onclick="RA.quitarTE('${f.id}',${i})">✕</button></td></tr>`).join('')}
+          </tbody></table></div>`:''}
+        ${quedan>0?`<button class="btn btn-p btn-sm" style="margin-top:8px" onclick="RA.abrirTE('${f.id}')">+ Transferir embrión (${quedan} disponibles)</button>`:''}`
+        : `<div style="font-size:12px;color:var(--gris);margin-top:8px">Cuando se haga la aspiración, edítala y cámbiala a "Realizada" con los ovocitos y embriones.</div>`}
+      </div>`;
+    }).join('') : '<div style="font-size:13px;color:var(--gris);padding:6px 0">Aún no hay aspiraciones. Programa las de tus donadoras para tenerlas en la agenda.</div>';
+  },
+
+  // ── agenda ──
+  tareas(){
+    const out = [], c = RA.cfg();
+    DB.get('iatf_lotes').forEach(l=>{
+      const hechos = l.hechos||[], todasIA = l.hembras.length && l.hembras.every(h=>h.fechaIA);
+      (l.protocolo?.pasos||[]).forEach((p,i)=>{
+        if(hechos.includes(i) || (p.esIA && todasIA) || !l.hembras.length) return;
+        if(!p.esIA && l.hembras.every(h=>h.fechaIA)) return;
+        out.push({ fecha:RA.fechaPaso(l,p), icono:p.esIA?'💉':'💊', txt:p.accion, sub:`${l.nombre} · ${l.hembras.filter(h=>!h.fechaIA).length} hembras`,
+          btn:p.esIA?`<button class="btn btn-p btn-sm" onclick="RA.verLote('${l.id}')">Registrar IA</button>`:`<button class="btn btn-s btn-sm" onclick="RA.marcarPaso('${l.id}',${i})">✓ Hecho</button>` });
+      });
+      const sinDx = l.hembras.filter(h=>h.fechaIA && !h.dx);
+      if(sinDx.length){
+        const f = sinDx.map(h=>calcFechaFutura(h.fechaIA, c.dxDias)).sort()[0];
+        out.push({ fecha:f, icono:'🔍', txt:`Diagnóstico de preñez (${sinDx.length})`, sub:l.nombre, btn:`<button class="btn btn-s btn-sm" onclick="RA.verLote('${l.id}')">Abrir</button>` });
+      }
+    });
+    DB.get('fiv').forEach(f=>{
+      if(f.estado==='Programada') out.push({ fecha:f.fecha, icono:'🧬', txt:`Aspiración de ${f.donadora}`, sub:[f.laboratorio, f.toro&&'toro '+f.toro].filter(Boolean).join(' · '), btn:`<button class="btn btn-s btn-sm" onclick="RA.abrirFiv('${f.id}')">Registrar</button>` });
+      (f.transf||[]).forEach(t=>{ if(!t.dx) out.push({ fecha:calcFechaFutura(t.fecha, c.dxDias-7), icono:'🔍', txt:`Diagnóstico receptora ${t.label}`, sub:`Embrión de ${f.donadora}`, btn:`<button class="btn btn-s btn-sm" onclick="irTabRA('ra-fiv')">Abrir</button>` }); });
+    });
+    return out.sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  },
+  renderAgenda(){
+    const el = document.getElementById('rxAgenda'); if(!el) return;
+    const ts = RA.tareas(), h0 = hoy(), lim = fechaDesplazada(21);
+    const grupos = [
+      ['⚠ Atrasado', ts.filter(t=>t.fecha<h0), 'al-err'],
+      ['Hoy', ts.filter(t=>t.fecha===h0), 'al-warn'],
+      ['Próximos 21 días', ts.filter(t=>t.fecha>h0 && t.fecha<=lim), ''],
+      ['Más adelante', ts.filter(t=>t.fecha>lim), ''],
+    ].filter(g=>g[1].length);
+    const pr = DB.get('iatf_lotes').flatMap(l=>l.hembras).filter(h=>h.dx==='Preñada').length + DB.get('fiv').flatMap(f=>f.transf||[]).filter(t=>t.dx==='Preñada').length;
+    const stockBajo = RA.pajillas().filter(p=>RA.stock(p.id)<=2);
+    el.innerHTML = `
+      <div class="kpi-g">
+        <div class="kpi" style="--ac:var(--naranja)"><div class="kpi-l">Pendiente hoy</div><div class="kpi-v">${ts.filter(t=>t.fecha<=h0).length}</div><div class="kpi-s">tareas</div></div>
+        <div class="kpi" style="--ac:#3B82F6"><div class="kpi-l">Lotes abiertos</div><div class="kpi-v">${DB.get('iatf_lotes').filter(l=>RA.estadoLote(l)!=='Cerrado').length}</div><div class="kpi-s">IATF</div></div>
+        <div class="kpi" style="--ac:var(--verde3)"><div class="kpi-l">Preñeces confirmadas</div><div class="kpi-v">${pr}</div><div class="kpi-s">IATF + embriones</div></div>
+        <div class="kpi" style="--ac:var(--tierra)"><div class="kpi-l">Pajillas en termo</div><div class="kpi-v">${RA.pajillas().reduce((a,p)=>a+Math.max(0,RA.stock(p.id)),0)}</div><div class="kpi-s">${RA.pajillas().length} toros</div></div>
+      </div>
+      ${stockBajo.length?`<div class="al al-warn" style="margin-bottom:10px">🧊 Quedan pocas pajillas de: ${stockBajo.map(p=>`<strong>${esc(p.toro)}</strong> (${RA.stock(p.id)})`).join(', ')}</div>`:''}
+      ${grupos.length ? grupos.map(([tit,items,cls])=>`<div class="card" style="margin-bottom:12px"><div class="card-h"><span class="card-t">${tit}</span></div>
+        ${items.map(t=>`<div style="display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px solid var(--gris3)">
+          <div style="font-size:20px">${t.icono}</div>
+          <div style="flex:1;min-width:0"><div style="font-size:13px;font-weight:600">${esc(t.txt)}</div><div style="font-size:11px;color:var(--gris)">${fFecha(t.fecha)}${t.sub?' · '+esc(t.sub):''}</div></div>
+          <div>${t.btn}</div></div>`).join('')}</div>`).join('')
+      : `<div class="al al-info">No hay tareas pendientes. Crea un lote IATF o programa una aspiración.</div>`}`;
+  },
+
+  // ── resultados ──
+  registrosIA(){
+    return DB.get('iatf_lotes').flatMap(l=>l.hembras.filter(h=>h.fechaIA).map(h=>({
+      lote:l.nombre, protocolo:l.protocolo?.nombre||'—', toro:h.toro || RA.pajilla(h.pajillaId)?.toro || '—', inseminador:h.inseminador||'—',
+      dx:h.dx||'', costo:RA.num(h.costoPajilla)+RA.num(l.costoHembra), fecha:h.fechaIA })));
+  },
+  tablaGrupo(titulo, regs, key){
+    const g = {};
+    regs.forEach(r=>{ const k = r[key]; g[k] = g[k] || {n:0,dx:0,pr:0,costo:0}; g[k].n++; if(r.dx) g[k].dx++; if(r.dx==='Preñada') g[k].pr++; g[k].costo += r.costo; });
+    const filas = Object.entries(g).sort((a,b)=>b[1].n-a[1].n);
+    return `<div class="card" style="margin-bottom:12px"><div class="card-h"><span class="card-t">${titulo}</span></div><div class="tw"><table>
+      <thead><tr><th></th><th class="tc">Servidas</th><th class="tc">Con dx</th><th class="tc">Preñadas</th><th class="tc">% preñez</th><th class="tr">Costo/preñez</th></tr></thead><tbody>
+      ${filas.map(([k,v])=>`<tr><td><strong>${esc(k)}</strong></td><td class="tc">${v.n}</td><td class="tc">${v.dx}</td><td class="tc">${v.pr}</td><td class="tc"><strong>${RA.pct(v.pr,v.dx)}</strong></td><td class="tr" style="font-size:11px">${v.pr&&v.costo?fCOP(v.costo/v.pr):'—'}</td></tr>`).join('')}
+      </tbody></table></div></div>`;
+  },
+  renderRes(){
+    const el = document.getElementById('rxRes'); if(!el) return;
+    const regs = RA.registrosIA();
+    const dx = regs.filter(r=>r.dx).length, pr = regs.filter(r=>r.dx==='Preñada').length, costo = regs.reduce((a,r)=>a+r.costo,0);
+    const fs = DB.get('fiv').filter(f=>f.estado==='Realizada'), ts = fs.flatMap(f=>f.transf||[]);
+    const ovo = fs.reduce((a,f)=>a+(f.ovocitos||0),0), via = fs.reduce((a,f)=>a+(f.viables||0),0), emb = fs.reduce((a,f)=>a+(f.embriones||0),0);
+    const tdx = ts.filter(t=>t.dx).length, tpr = ts.filter(t=>t.dx==='Preñada').length;
+    const cFiv = fs.reduce((a,f)=>a+RA.num(f.costo),0) + ts.reduce((a,t)=>a+RA.num(t.costo),0);
+    const porDon = {};
+    fs.forEach(f=>{ const d = porDon[f.donadora] = porDon[f.donadora] || {asp:0,ovo:0,via:0,emb:0,te:0,dx:0,pr:0}; d.asp++; d.ovo+=f.ovocitos||0; d.via+=f.viables||0; d.emb+=f.embriones||0;
+      (f.transf||[]).forEach(t=>{ d.te++; if(t.dx) d.dx++; if(t.dx==='Preñada') d.pr++; }); });
+    el.innerHTML = `
+      <div class="card" style="margin-bottom:12px"><div class="card-h"><span class="card-t">IATF</span></div>
+        <div class="kpi-g" style="margin-bottom:0">
+          <div class="kpi"><div class="kpi-l">Inseminadas</div><div class="kpi-v">${regs.length}</div><div class="kpi-s">${dx} con diagnóstico</div></div>
+          <div class="kpi" style="--ac:var(--verde3)"><div class="kpi-l">Preñez</div><div class="kpi-v">${RA.pct(pr,dx)}</div><div class="kpi-s">${pr} preñadas</div></div>
+          <div class="kpi" style="--ac:var(--tierra)"><div class="kpi-l">Costo por preñez</div><div class="kpi-v" style="font-size:16px">${pr&&costo?fCOP(costo/pr):'—'}</div><div class="kpi-s">pajilla + hormonas</div></div>
+        </div></div>
+      ${regs.length ? RA.tablaGrupo('Por protocolo', regs, 'protocolo') + RA.tablaGrupo('Por toro', regs, 'toro') + RA.tablaGrupo('Por inseminador', regs, 'inseminador') + RA.tablaGrupo('Por lote', regs, 'lote') : '<div class="al al-info" style="margin-bottom:12px">Los resultados de IATF aparecen cuando registres inseminaciones y diagnósticos.</div>'}
+      <div class="card" style="margin-bottom:12px"><div class="card-h"><span class="card-t">FIV y transferencia de embriones</span></div>
+        <div class="kpi-g" style="margin-bottom:${fs.length?'14px':'0'}">
+          <div class="kpi"><div class="kpi-l">Aspiraciones</div><div class="kpi-v">${fs.length}</div><div class="kpi-s">${fs.length?(ovo/fs.length).toFixed(1):0} ovocitos/aspiración</div></div>
+          <div class="kpi" style="--ac:var(--tierra)"><div class="kpi-l">Embriones</div><div class="kpi-v">${emb}</div><div class="kpi-s">${RA.pct(emb,via)} de viables</div></div>
+          <div class="kpi" style="--ac:var(--verde3)"><div class="kpi-l">Preñez receptoras</div><div class="kpi-v">${RA.pct(tpr,tdx)}</div><div class="kpi-s">${tpr} de ${tdx} diagnosticadas</div></div>
+          <div class="kpi" style="--ac:var(--rojo)"><div class="kpi-l">Costo por preñez</div><div class="kpi-v" style="font-size:16px">${tpr&&cFiv?fCOP(cFiv/tpr):'—'}</div><div class="kpi-s">aspiración + TE</div></div>
+        </div>
+        ${fs.length?`<div class="tw"><table><thead><tr><th>Donadora</th><th class="tc">Asp.</th><th class="tc">Ovocitos</th><th class="tc">Viables</th><th class="tc">Embriones</th><th class="tc">Emb./asp.</th><th class="tc">TE</th><th class="tc">% preñez</th></tr></thead><tbody>
+          ${Object.entries(porDon).map(([k,d])=>`<tr><td><strong>${esc(k)}</strong></td><td class="tc">${d.asp}</td><td class="tc">${d.ovo}</td><td class="tc">${d.via}</td><td class="tc">${d.emb}</td><td class="tc">${(d.emb/d.asp).toFixed(1)}</td><td class="tc">${d.te}</td><td class="tc"><strong>${RA.pct(d.pr,d.dx)}</strong></td></tr>`).join('')}
+          </tbody></table></div>`:''}
+      </div>`;
+  },
+
+  // ── integración ──
+  alertaDashboard(){
+    const ts = RA.tareas(), h0 = hoy();
+    const n = ts.filter(t=>t.fecha<=h0).length, prox = ts.filter(t=>t.fecha>h0 && t.fecha<=fechaDesplazada(3)).length;
+    if(!n && !prox) return null;
+    return { cls: n?'al-warn':'al-info', txt:`🧬 <strong>Reproducción asistida:</strong> ${n?n+' tarea(s) para hoy o atrasadas':''}${n&&prox?' · ':''}${prox?prox+' en los próximos 3 días':''}. <a href="#" onclick="ir('iatf',null);return false" style="color:inherit;font-weight:700">Ver agenda →</a>` };
+  },
+  hojasExcel(wb){
+    const ls = DB.get('iatf_lotes');
+    const iatf = ls.flatMap(l=>l.hembras.map(h=>[l.nombre, l.protocolo?.nombre||'', l.fechaInicio, h.label, h.cc??'', h.toro||RA.pajilla(h.pajillaId)?.toro||'', h.inseminador||'', h.fechaIA||'', h.dx||'', h.fechaDx||'', h.fechaIA?RA.num(h.costoPajilla)+RA.num(l.costoHembra):'']));
+    if(iatf.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Lote','Protocolo','Día 0','Hembra','CC','Toro','Inseminador','Fecha IA','Diagnóstico','Fecha dx','Costo COP'], ...iatf]), 'IATF');
+    const fiv = DB.get('fiv').flatMap(f=>{ const base=[f.fecha,f.estado,f.donadora,f.toro||'',f.laboratorio||'',f.ovocitos||0,f.viables||0,f.embriones||0,f.costo||0];
+      return (f.transf||[]).length ? f.transf.map(t=>[...base,t.label,t.fecha,t.tipo,t.dx||'']) : [[...base,'','','','']]; });
+    if(fiv.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Fecha','Estado','Donadora','Toro','Laboratorio','Ovocitos','Viables','Embriones','Costo COP','Receptora','Fecha TE','Embrión','Diagnóstico'], ...fiv]), 'FIV');
+    const ps = RA.pajillas();
+    if(ps.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Toro','Raza','Registro','Proveedor','Costo/pajilla','Existencia'], ...ps.map(p=>[p.toro,p.raza||'',p.codigo||'',p.proveedor||'',p.costo||0,RA.stock(p.id)])]), 'Termo');
+  },
+  render(){
+    RA.semilla();
+    RA.renderAgenda(); RA.renderLotes(); RA.renderAptas(); RA.renderFiv(); RA.renderTermo(); RA.renderProt(); RA.renderRes();
+  },
+};
+function irTabRA(id){
+  ir('iatf', null);
+  const t = [...document.querySelectorAll('#sec-iatf .tab')].find(x=>(x.getAttribute('onclick')||'').includes("'"+id+"'"));
+  if(t) tab(t, id);
+}
 
 // ── AUDITORÍA ──────────────────────────────────────────────────
 function log(mod, acc, det){
@@ -1635,7 +2520,8 @@ const TITULOS = {
   infraestructura:'Infraestructura y tierras', otros:'Otros gastos', financiero:'Dashboard financiero',
   almacenamiento:'Almacenamiento', reportes:'Reportes y Excel', auditoria:'Auditoría de cambios',
   sanidad:'Sanidad — Vacunas y Tratamientos', reproduccion:'Reproducción — Eventos y Partos',
-  animales:'Animales — Fichas individuales', lotes:'Inventario por lotes'
+  animales:'Animales — Fichas individuales', lotes:'Inventario por lotes',
+  iatf:'IATF · FIV · Termo'
 };
 
 function ir(id, el){
@@ -1662,6 +2548,7 @@ function ir(id, el){
     auditoria: renderAuditoria,
     sanidad: renderSanidad,
     reproduccion: renderReproduccion,
+    iatf: ()=>RA.render(),
   };
   if(acciones[id]) acciones[id]();
 }
@@ -1699,6 +2586,7 @@ function tab(el, id){
   if(id==='ts-alertas'){ renderSanidad(); }
   if(id==='tr-hist'){ renderReproduccion(); }
   if(id==='tr-prox'){ renderReproduccion(); }
+  if(id.startsWith('ra-')){ RA.render(); }
   if(id==='tl-mes'){ setMes('l-mes'); renderLeche(); }
   if(id==='ta-local'){ S.renderLocalStatus(); }
   if(id==='ta-nube'){ GD.renderEstado(); if(GD.conectado) GD.listarBackups(); }
@@ -2012,7 +2900,8 @@ function resolverAnimalId(texto){
   if(!texto) return null;
   const t=String(texto).trim().toLowerCase();
   if(!t) return null;
-  const an = DB.get('animales').find(a=>[a.numInterno,a.arete,a.nombre].filter(Boolean).some(v=>String(v).trim().toLowerCase()===t));
+  const an = DB.get('animales').find(a=>[a.numInterno,a.arete,a.nombre].filter(Boolean).some(v=>String(v).trim().toLowerCase()===t))
+    || DB.get('animales').find(a=>animalLabel(a).toLowerCase()===t);
   return an ? an.id : null;
 }
 // Igual que resolverAnimalId pero para campos de texto con varios animales
@@ -3161,6 +4050,7 @@ function renderDashboard(){
   // Partos próximos
   const partosProx = DB.get('reproduccion').filter(x=>x.fechaParto&&x.fechaParto>=hoy()&&x.fechaParto<=fechaDesplazada(21));
   if(partosProx.length) als.push({cls:'al-ok',txt:`🐮 <strong>${partosProx.length} parto(s)</strong> esperado(s) en los próximos 21 días. <a href="#" onclick="ir('reproduccion',null);return false" style="color:inherit;font-weight:700">Ver →</a>`});
+  const raAlerta = RA.alertaDashboard(); if(raAlerta) als.push(raAlerta);
   // Fase 4 — alertas por animal individual (requieren ficha con animalId vinculado)
   const {secado, sinProducir} = alertasAnimales();
   if(secado.length) als.push({cls:'al-info',txt:`🥛 <strong>${secado.length} vaca(s)</strong> en ventana de secado (22-60 días antes del parto). <a href="#" onclick="ir('animales',null);return false" style="color:inherit;font-weight:700">Ver en Animales →</a>`});
@@ -3297,6 +4187,7 @@ function exportExcel(){
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['Fecha','Categoría','Descripción','Valor COP','Observaciones'],...od.map(d=>[d.fecha,d.cat,d.desc,d.valor,d.obs]),[''],['TOTAL','','',od.reduce((a,d)=>a+Number(d.valor),0)]]),'Otros');
   const tP=pd.reduce((a,d)=>a+Number(d.valor),0), tI=id2.reduce((a,d)=>a+Number(d.valor),0), tF=ifd.reduce((a,d)=>a+Number(d.valor),0), tO=od.reduce((a,d)=>a+Number(d.valor),0), tL=ld.reduce((a,d)=>a+Number(d.litros),0), tIL=ld.reduce((a,d)=>a+Number(d.total||0),0);
   XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet([['GANADERÍA MARVIC · EL PALOMAR — RESUMEN MENSUAL'],['Período:',nomMes(mes)],[''],['PRODUCCIÓN'],['Litros de leche',tL],['Ingresos',tIL],[''],['GASTOS'],['Nómina',tP],['Insumos',tI],['Infraestructura',tF],['Otros',tO],['TOTAL GASTOS',tP+tI+tF+tO],[''],['BALANCE NETO',tIL-(tP+tI+tF+tO)],[''],['GANADO ACTUAL',totalCabezasFinca(),'cabezas']]),'Resumen');
+  RA.hojasExcel(wb);
   XLSX.writeFile(wb,`ElPalomar_${mes}.xlsx`);
   log('sistema','EXPORTAR','Excel '+mes);
   toast('✓ Excel generado: ElPalomar_'+mes+'.xlsx');
