@@ -315,9 +315,40 @@ tr:hover td{background:var(--crema)}
 @keyframes spAparece{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @keyframes spCarga{to{width:100%}}
 @media(prefers-reduced-motion:reduce){#splash .sp-logo{animation:none}}
+/* ── Nube / acceso (v5.0) ── */
+#nube-login{position:fixed;inset:0;z-index:9999;background:linear-gradient(160deg,var(--verde) 0%,var(--verde2) 100%);align-items:center;justify-content:center;padding:20px;overflow-y:auto}
+.nl-card{background:var(--crema);border-radius:16px;padding:28px 24px;width:100%;max-width:380px;box-shadow:0 20px 60px rgba(0,0,0,.35);text-align:center}
+.nl-logo{font-size:34px}.nl-pre{font-size:10px;letter-spacing:.3em;color:var(--tierra);font-weight:700;margin-top:4px}
+.nl-marca{font-family:'Cinzel',serif;font-size:28px;font-weight:700;color:var(--verde);letter-spacing:.12em}
+.nl-tit{font-size:13px;color:var(--gris);margin:6px 0 18px}
+#nl-cuerpo input{width:100%;margin-bottom:8px;padding:11px 12px;font-size:15px;border:1px solid var(--gris2);border-radius:var(--r);background:#fff}
+.nl-btn{width:100%;justify-content:center;padding:11px;font-size:14px;margin-bottom:8px}
+.nl-google{background:#fff;color:#222;border:1px solid var(--gris2);display:flex;gap:8px;align-items:center}
+.nl-o{font-size:11px;color:var(--gris);margin:8px 0;text-transform:uppercase;letter-spacing:.08em}
+.nl-links{font-size:12px;margin-top:4px}.nl-links a{color:var(--verde3);font-weight:600}
+.nl-nota{font-size:11px;color:var(--gris);margin-top:12px;line-height:1.5}
+.nl-sub{font-size:13px;color:var(--texto);margin-bottom:14px;line-height:1.5}
+.nl-msg{font-size:12px;background:#FDECEC;color:#9B1C1C;border-radius:var(--r);padding:8px 10px;margin-bottom:12px;text-align:left}
+.nl-msg.ok{background:var(--verde4);color:var(--verde2)}
+.sb-nube{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.1)}
+.sb-nube-l{font-size:11px;color:rgba(255,255,255,.8)}.sb-nube-l div{font-size:10px;color:rgba(255,255,255,.45);margin-top:1px}
+.sb-nube-u{font-size:11px;color:#fff;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-nube-u span{display:block;font-size:10px;color:var(--oro2)}
+#banner-lector{background:var(--oro2);color:var(--verde);font-size:12px;font-weight:700;text-align:center;padding:6px}
 </style>
 </head>
 <body>
+<!-- ACCESO A LA NUBE (v5.0) -->
+<div id="nube-login" style="display:none">
+  <div class="nl-card">
+    <div class="nl-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 112" width="58" height="54"><defs><linearGradient id="mvgL" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3DDA6"/><stop offset=".55" stop-color="#C9A45C"/><stop offset="1" stop-color="#94702F"/></linearGradient></defs><g fill="url(#mvgL)"><path d="M60 2 L66.5 14 L60 26 L53.5 14Z"/><path d="M10 30 H34 L30 33 L60 88 L90 33 L86 30 H110 V33 L104 35 V101 L110 103 V106 H86 V103 L92 101 V52 L60 108 L28 52 V101 L34 103 V106 H10 V103 L16 101 V35 L10 33Z"/><path d="M37 30 H53 L50.5 32.5 L60 50 L69.5 32.5 L67 30 H83 L79 33 L60 74 L41 33Z"/></g></svg></div>
+    <div class="nl-pre">GANADERÍA</div>
+    <div class="nl-marca">MARVIC</div>
+    <div class="nl-tit">Entra para ver y anotar los datos de la finca</div>
+    <div id="nl-cuerpo"></div>
+  </div>
+</div>
+<div id="banner-lector" style="display:none;position:fixed;top:0;left:0;right:0;z-index:500">👁 Modo solo consulta: puedes ver todo, pero no cambiar datos</div>
 <div id="splash" role="img" aria-label="Ganadería MarVic">
   <div class="sp-logo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 112">
 <defs><linearGradient id="mvgs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#F3DDA6"/><stop offset=".55" stop-color="#C9A45C"/><stop offset="1" stop-color="#94702F"/></linearGradient></defs>
@@ -355,7 +386,7 @@ setTimeout(function(){
     <h1 class="sb-marca">MARVIC</h1>
     <span class="sb-tag">Majagual · La Mojana, Sucre</span>
     <div class="sb-lema">TRADICIÓN · GENÉTICA · FUTURO</div>
-    <div class="sb-ver">v4.9 · IATF y FIV</div>
+    <div class="sb-ver">v5.0 · Nube MarVic</div>
   </div>
   <nav>
     <div class="nav-sec">Principal</div>
@@ -381,6 +412,7 @@ setTimeout(function(){
     <div class="nav-item" onclick="ir('almacenamiento',this)"><span class="nav-icon">💾</span>Almacenamiento</div>
     <div class="nav-item" onclick="ir('reportes',this)"><span class="nav-icon">📑</span>Reportes y Excel</div>
     <div class="nav-item" onclick="ir('auditoria',this)"><span class="nav-icon">🔍</span>Auditoría</div>
+    <div class="nav-item" onclick="ir('usuarios',this)"><span class="nav-icon">👤</span>Cuenta y usuarios</div>
   </nav>
   <div class="sb-sync-bar">
     <div class="sync-pill">
@@ -394,6 +426,7 @@ setTimeout(function(){
     <button class="sb-btn sb-btn-n" id="sb-drive-btn" onclick="GD.subirBackup()" style="margin-top:2px;display:none">☁️ Subir a Drive</button>
     <button class="sb-btn sb-btn-n" onclick="ir('almacenamiento',null)" style="margin-top:2px">⚙ Almacenamiento</button>
     <input type="file" id="inp-file" accept=".json" style="display:none" onchange="S.restaurar(event)">
+    <div class="sb-nube" id="sb-nube"></div>
     <div class="sb-foot" id="sb-foot">Calculando...</div>
   </div>
 </aside>
@@ -1131,6 +1164,27 @@ setTimeout(function(){
   <div id="ra-res" style="display:none"><div id="rxRes"></div></div>
 </div>
 
+<!-- CUENTA, NUBE Y USUARIOS (v5.0) -->
+<div id="sec-usuarios" class="sec">
+  <div class="ph"><h2>👤 Cuenta y usuarios</h2><p>Tu sesión, la sincronización y quién puede entrar a la app</p></div>
+  <div class="card" style="margin-bottom:12px"><div class="card-h"><span class="card-t">Tu cuenta</span></div><div id="nu-cuenta"></div></div>
+  <div class="card solo-admin" style="margin-bottom:12px;display:none">
+    <div class="card-h"><span class="card-t">Dar acceso a una persona</span></div>
+    <div class="fgrid">
+      <div class="fg"><label>Correo</label><input type="email" id="nu-email" placeholder="correo@gmail.com" inputmode="email" autocomplete="off"></div>
+      <div class="fg"><label>Nombre</label><input type="text" id="nu-nombre" placeholder="Ej: Julio Vanegas (El Bola)"></div>
+      <div class="fg"><label>Permiso</label><select id="nu-rol">
+        <option value="editor">Editor · anota y corrige datos</option>
+        <option value="lector">Solo ver · consulta sin cambiar nada</option>
+        <option value="admin">Administrador · todo, incluido dar permisos</option>
+      </select></div>
+    </div>
+    <div class="fa"><button class="btn btn-p" onclick="NUBE.agregarUsuario()">Dar acceso</button></div>
+    <div class="al al-info" style="margin-top:10px">La persona abre la app y entra con ese mismo correo: con <strong>Entrar con Google</strong> si es Gmail, o con <strong>Crear cuenta</strong> si es otro correo (le llega un mensaje para confirmarlo).</div>
+  </div>
+  <div class="card solo-admin" style="display:none"><div class="card-h"><span class="card-t">Personas con acceso</span><button class="btn btn-s btn-sm" onclick="NUBE.renderUsuarios()">↻ Actualizar</button></div><div class="tw" id="nu-lista"></div></div>
+</div>
+
   </div><!-- /content -->
 </div><!-- /main -->
 
@@ -1183,6 +1237,7 @@ setTimeout(function(){
       <button class="btn btn-s" style="justify-content:flex-start" onclick="irMobileMenu('reportes')">📑 Reportes</button>
       <button class="btn btn-s" style="justify-content:flex-start" onclick="irMobileMenu('almacenamiento')">💾 Almacenamiento</button>
       <button class="btn btn-s" style="justify-content:flex-start" onclick="irMobileMenu('auditoria')">🔍 Auditoría</button>
+      <button class="btn btn-s" style="justify-content:flex-start" onclick="irMobileMenu('usuarios')">👤 Cuenta y usuarios</button>
     </div>
     <div class="modal-f"><button class="btn btn-s" onclick="cerrarModal('m-menu-mobile')">Cerrar</button></div>
   </div>
@@ -1543,11 +1598,19 @@ function sanitizarDecimalInput(el){
 const DB = {
   _k: t => PFX + t,
   get: t => { try { return JSON.parse(localStorage.getItem(DB._k(t)) || '[]'); } catch(e){ return []; } },
+  // Escritura directa, sin pasar por la nube (la usa NUBE al recibir datos)
+  _raw: (t,v) => { localStorage.setItem(DB._k(t), JSON.stringify(v)); },
   set: (t,v) => {
     try {
+      let ops = null;
+      if(!NUBE.aplicando && TABLAS.includes(t) && NUBE.activa()){
+        if(!NUBE.puedeEditar()){ if(t!=='auditoria') toast('👁 Tu usuario es de solo consulta: no puedes cambiar datos.','warn'); return t==='auditoria'; }
+        ops = NUBE.diff(DB.get(t), v);
+      }
       const s = JSON.stringify(v);
       localStorage.setItem(DB._k(t), s);
       if(localStorage.getItem(DB._k(t)) !== s) throw new Error('Verificación fallida');
+      if(ops && ops.length) NUBE.encolar(t, ops);
       return true;
     } catch(e) {
       if(e.name === 'QuotaExceededError') toast('⚠ Almacenamiento lleno. Exporta un respaldo.','warn');
@@ -1570,6 +1633,448 @@ const DB = {
   count: t => DB.get(t).length,
   kb: () => { let s=0; TABLAS.forEach(t=>{ const v=localStorage.getItem(DB._k(t)); if(v) s+=v.length; }); return (s/1024).toFixed(1); },
   totalReg: () => TABLAS.filter(t=>t!=='auditoria').reduce((a,t)=>a+DB.count(t),0),
+};
+
+// ═══════════════════════════════════════════════════════════════
+//  NUBE — sincronización con Firebase (v5.0)
+//  La app sigue trabajando sobre localStorage (rápido y sin señal).
+//  Cada cambio que pasa por DB.set se compara con lo anterior y se manda
+//  a Firestore; los cambios de otros dispositivos llegan en tiempo real y
+//  se escriben en localStorage. Si no hay internet, los cambios quedan en
+//  una cola y se envían cuando vuelve la conexión.
+//  Ruta en Firestore: fincas/marvic/{tabla}/{id}
+//  Permisos:           fincas/marvic/usuarios/{correo}  →  { rol: admin | editor | lector }
+// ═══════════════════════════════════════════════════════════════
+const FB_CFG = {
+  apiKey: 'AIzaSyBXtdtu35al05hdaJlfYWlJ2K4smQhIAmU',
+  authDomain: 'ganaderia-marvic-e42c8.firebaseapp.com',
+  projectId: 'ganaderia-marvic-e42c8',
+  storageBucket: 'ganaderia-marvic-e42c8.firebasestorage.app',
+  messagingSenderId: '42006535339',
+  appId: '1:42006535339:web:b68462b0439fe843ba2bee',
+};
+const FB_VER = '13.4.0';
+
+const NUBE = {
+  RUTA: 'fincas/marvic',
+  DUENOS: ['inversionesmarvicsas@gmail.com', 'jcordonezmartinez@gmail.com'],
+  ROLES: { admin:'Administrador', editor:'Editor', lector:'Solo ver' },
+  QK: PFX + '_nube_cola',
+  SK: PFX + '_nube_sesion',
+  db: null, auth: null, user: null,
+  aplicando: false, conectado: false, iniciada: false,
+  subs: [], _pend: new Set(), _flushing: false, _refT: null, _recibidas: new Set(),
+
+  // ── sesión guardada en el dispositivo (permite trabajar sin señal) ──
+  sesion(){ try { return JSON.parse(localStorage.getItem(this.SK) || 'null'); } catch(e){ return null; } },
+  guardarSesion(s){ if(s) localStorage.setItem(this.SK, JSON.stringify(s)); else localStorage.removeItem(this.SK); },
+  activa(){ const s = this.sesion(); return !!(s && s.email && s.rol && s.proyecto === FB_CFG.projectId); },
+  rol(){ return this.sesion()?.rol || ''; },
+  puedeEditar(){ return ['admin','editor'].includes(this.rol()); },
+  esAdmin(){ return this.rol() === 'admin'; },
+
+  // ── cola de cambios pendientes ──
+  cola(){ try { return JSON.parse(localStorage.getItem(this.QK) || '[]'); } catch(e){ return []; } },
+  guardarCola(q){ try { localStorage.setItem(this.QK, JSON.stringify(q)); } catch(e){ toast('⚠ No se pudo guardar la cola de cambios: '+e.message,'err'); } },
+
+  // Compara el arreglo anterior con el nuevo y devuelve las operaciones.
+  // Asigna id y orden (_o) a los registros que no los tengan: el orden importa
+  // porque varias pantallas toman "el último registro" de cada categoría.
+  diff(prev, next){
+    const pm = new Map(prev.filter(r=>r && r.id!=null).map(r=>[String(r.id), r]));
+    let maxO = -1;
+    prev.concat(next).forEach(r=>{ if(r && typeof r._o === 'number' && r._o > maxO) maxO = r._o; });
+    const ops = [], vistos = new Set();
+    next.forEach(r=>{
+      if(!r || typeof r !== 'object') return;
+      if(r.id == null || r.id === '') r.id = Date.now()+'_'+Math.random().toString(36).slice(2,7);
+      if(typeof r._o !== 'number') r._o = ++maxO;
+      const id = String(r.id).replace(/\//g,'_');
+      if(vistos.has(id)) return;
+      vistos.add(id);
+      const p = pm.get(id);
+      if(!p || JSON.stringify(p) !== JSON.stringify(r)) ops.push({ op:'set', id, d:r });
+    });
+    pm.forEach((_, id)=>{ if(!vistos.has(id)) ops.push({ op:'del', id }); });
+    return ops;
+  },
+  encolar(t, ops){
+    const q = this.cola();
+    ops.forEach(o=>q.push({ q: Date.now().toString(36)+Math.random().toString(36).slice(2,6), t, op:o.op, id:o.id, d:o.d }));
+    this.guardarCola(q);
+    this.flush();
+    this.estado();
+  },
+  limpio(d){
+    let x = JSON.parse(JSON.stringify(d));
+    if(JSON.stringify(x).length > 900000 && x.foto){ delete x.foto; toast('⚠ Una foto era muy pesada para la nube y no se sincronizó.','warn'); }
+    return x;
+  },
+  flush(){
+    if(!this.db || !this.user || this._flushing) return;
+    const q = this.cola().filter(x=>!this._pend.has(x.q));
+    if(!q.length) return;
+    this._flushing = true;
+    try {
+      // Los dueños no consultan su permiso en las reglas; los demás sí, y Firestore
+      // limita esas consultas por lote, así que a ellos se les mandan lotes pequeños.
+      const tam = this.DUENOS.includes(this.sesion()?.email) ? 400 : 8;
+      for(let i = 0; i < q.length; i += tam){
+        const lote = q.slice(i, i+tam), b = this.db.batch();
+        lote.forEach(x=>{
+          const ref = this.db.collection(this.RUTA+'/'+x.t).doc(String(x.id));
+          if(x.op === 'del') b.delete(ref); else b.set(ref, this.limpio(x.d));
+          this._pend.add(x.q);
+        });
+        // Con persistencia local, el lote queda guardado en el teléfono y se envía solo
+        // cuando hay señal; la promesa se cumple cuando el servidor lo confirma.
+        b.commit().then(()=>{
+          const ids = new Set(lote.map(x=>x.q));
+          this.guardarCola(this.cola().filter(x=>!ids.has(x.q)));
+          ids.forEach(k=>this._pend.delete(k));
+          this.estado();
+        }).catch(e=>{
+          lote.forEach(x=>this._pend.delete(x.q));
+          this.error(e, 'guardar en la nube');
+        });
+      }
+    } finally { this._flushing = false; }
+  },
+
+  // ── arranque ──
+  cargarSDK(){
+    if(window.firebase?.firestore && window.firebase?.auth) return Promise.resolve(true);
+    const urls = ['app','auth','firestore'].map(m=>`https://www.gstatic.com/firebasejs/${FB_VER}/firebase-${m}-compat.js`);
+    const cargar = src => new Promise((ok, mal)=>{ const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = mal; document.head.appendChild(s); });
+    const todo = urls.reduce((p, u)=>p.then(()=>cargar(u)), Promise.resolve()).then(()=>true);
+    const limite = new Promise(ok=>setTimeout(()=>ok(false), 15000));
+    return Promise.race([todo, limite]).catch(()=>false);
+  },
+  async init(){
+    this.estado();
+    if(this.activa()) this.ocultarLogin(); else this.mostrarLogin('cargando');
+    const ok = await this.cargarSDK();
+    if(!ok){
+      // Sin señal y sin el SDK en caché: se trabaja local y la cola espera.
+      if(this.activa()){ this.conectado = false; this.estado(); toast('📴 Sin conexión con la nube. Lo que anotes se guarda aquí y se sube al volver la señal.','warn'); }
+      else this.mostrarLogin('sinred');
+      window.addEventListener('online', ()=>{ if(!this.iniciada) location.reload(); }, { once:true });
+      return;
+    }
+    try {
+      firebase.initializeApp(FB_CFG);
+      this.auth = firebase.auth();
+      this.db = firebase.firestore();
+      try { await this.db.enablePersistence({ synchronizeTabs:true }); } catch(e){ console.warn('Persistencia no disponible', e.code); }
+      this.iniciada = true;
+      try { await this.auth.getRedirectResult(); } catch(e){ if(e.code) this.mostrarLogin('login', this.msgError(e)); }
+      this.auth.onAuthStateChanged(u=>this.alCambiarUsuario(u));
+      window.addEventListener('online', ()=>{ this.flush(); this.estado(); });
+      window.addEventListener('offline', ()=>this.estado());
+    } catch(e){ this.error(e, 'iniciar la nube'); }
+  },
+  async alCambiarUsuario(u){
+    this.user = u;
+    if(!u){
+      this.desconectar();
+      if(this.activa()){ this.guardarSesion(null); }
+      this.mostrarLogin('login');
+      return;
+    }
+    if(!u.emailVerified){ this.mostrarLogin('verificar'); return; }
+    const email = u.email.toLowerCase();
+    let rol = this.DUENOS.includes(email) ? 'admin' : '', nombre = u.displayName || '';
+    if(!rol){
+      try {
+        const d = await this.db.doc(`${this.RUTA}/usuarios/${email}`).get();
+        if(d.exists){ rol = d.data().rol || ''; nombre = d.data().nombre || nombre; }
+      } catch(e){
+        const s = this.sesion();
+        if(s && s.email === email) rol = s.rol;   // sin señal: se respeta el último permiso conocido
+        else { this.mostrarLogin('login', 'No se pudo comprobar tu permiso. Revisa la conexión e intenta de nuevo.'); return; }
+      }
+    }
+    if(!this.ROLES[rol]){ this.mostrarLogin('sinpermiso', email); return; }
+    const antes = this.sesion();
+    const otroUsuario = antes && antes.email !== email;
+    const mismo = antes && antes.email === email && antes.proyecto === FB_CFG.projectId;
+    this.guardarSesion({ email, rol, nombre, uid:u.uid, proyecto:FB_CFG.projectId,
+      desde: mismo ? antes.desde : new Date().toISOString(), sincronizado: mismo ? !!antes.sincronizado : false });
+    if(otroUsuario) this.guardarCola([]);   // los pendientes eran del usuario anterior
+    this.vigilarPermiso(email);
+    await this.prepararDatos();
+  },
+  vigilarPermiso(email){
+    if(this.DUENOS.includes(email)) return;
+    const u = this.db.doc(`${this.RUTA}/usuarios/${email}`).onSnapshot(d=>{
+      if(!d.exists){ toast('Tu acceso a la app fue retirado.','err'); this.salir(); return; }
+      const rol = d.data().rol, s = this.sesion();
+      if(s && rol !== s.rol){ this.guardarSesion({ ...s, rol }); toast('Tu permiso cambió a: '+(this.ROLES[rol]||rol)); this.estado(); this.aplicarPermisosUI(); }
+    }, ()=>{});
+    this.subs.push(u);
+  },
+  // Primera conexión del dispositivo: decide si sube lo local o baja lo de la nube.
+  async prepararDatos(){
+    if(this.sesion()?.sincronizado){ this.conectar(); return; }
+    let meta = null;
+    try { const m = await this.db.doc(`${this.RUTA}/_meta/info`).get(); meta = m.exists ? m.data() : null; }
+    catch(e){ if(!this.activa()) { this.error(e, 'leer la nube'); return; } }
+    const s = this.sesion();
+    if(!meta){
+      if(this.puedeEditar()){ this.mostrarLogin('subir'); return; }
+      this.ocultarLogin(); toast('La nube todavía no tiene datos. Un administrador debe subirlos primero.','warn');
+      return;
+    }
+    if(!s.sincronizado){
+      // Este dispositivo nunca se había conectado: lo de la nube manda.
+      // Se guarda una copia de lo que tenía, por si acaso.
+      const copia = {}; let n = 0;
+      TABLAS.forEach(t=>{ const a = DB.get(t); copia[t] = a; if(t!=='auditoria') n += a.length; });
+      if(n) { try { localStorage.setItem(PFX+'_copia_antes_nube', JSON.stringify({ fecha:new Date().toISOString(), datos:copia })); } catch(e){} }
+      this.guardarCola([]);
+      this.guardarSesion({ ...s, sincronizado:true });
+      if(n) setTimeout(()=>toast('☁ Se cargaron los datos de la nube. Lo que había en este dispositivo quedó guardado como copia en Almacenamiento.'), 1500);
+    }
+    this.conectar();
+  },
+  async subirTodo(){
+    if(!this.puedeEditar()) return;
+    const btn = document.getElementById('nl-subir-btn'); if(btn){ btn.disabled = true; btn.textContent = 'Subiendo…'; }
+    const q = [];
+    TABLAS.forEach(t=>{
+      const arr = DB.get(t);
+      const ops = this.diff([], arr);
+      DB._raw(t, arr);   // guarda los _o asignados
+      ops.forEach(o=>q.push({ q: Math.random().toString(36).slice(2,10), t, op:o.op, id:o.id, d:o.d }));
+    });
+    this.guardarCola(q);
+    this.flush();
+    try {
+      await this.db.doc(`${this.RUTA}/_meta/info`).set({ inicializada:true, fecha:new Date().toISOString(), por:this.sesion().email, registros:q.length });
+    } catch(e){ this.error(e, 'marcar la nube'); }
+    this.guardarSesion({ ...this.sesion(), sincronizado:true });
+    log('sistema','NUBE','Datos de este dispositivo subidos a la nube · '+q.length+' registros');
+    toast(`☁ Subiendo ${q.length} registros a la nube…`);
+    this.conectar();
+  },
+  conectar(){
+    this.ocultarLogin();
+    this.flush();
+    this.subs.forEach(u=>{ try{ u(); }catch(e){} });
+    this.subs = [];
+    this.vigilarPermiso(this.sesion().email);
+    this._recibidas = new Set();
+    TABLAS.forEach(t=>{
+      const u = this.db.collection(`${this.RUTA}/${t}`).onSnapshot(snap=>{
+        if(snap.metadata.fromCache && snap.empty && DB.get(t).length) return;
+        const arr = snap.docs.map(d=>d.data()).sort((a,b)=>((a._o??0)-(b._o??0)) || String(a.id).localeCompare(String(b.id)));
+        this._recibidas.add(t);
+        const s = JSON.stringify(arr);
+        if(localStorage.getItem(DB._k(t)) !== s){
+          this.aplicando = true;
+          try { DB._raw(t, arr); } finally { this.aplicando = false; }
+          this.refrescar();
+        }
+        this.conectado = !snap.metadata.fromCache;
+        this.estado();
+      }, e=>this.error(e, 'recibir datos de '+t));
+      this.subs.push(u);
+    });
+    this.aplicarPermisosUI();
+    this.estado();
+  },
+  desconectar(){ this.subs.forEach(u=>{ try{ u(); }catch(e){} }); this.subs = []; this.conectado = false; this.estado(); },
+  refrescar(){
+    clearTimeout(this._refT);
+    this._refT = setTimeout(()=>{
+      const ae = document.activeElement;
+      if(document.querySelector('.mov.open') || (ae && /INPUT|SELECT|TEXTAREA/.test(ae.tagName))){ this.refrescar(); return; }
+      try {
+        const sec = document.querySelector('.sec.active')?.id?.replace('sec-','');
+        if(sec && sec !== 'usuarios') ir(sec, document.querySelector('.nav-item.active'));
+        actualizarResumen();
+      } catch(e){ console.warn(e); }
+    }, 900);
+  },
+
+  // ── acceso ──
+  async entrarGoogle(){
+    const p = new firebase.auth.GoogleAuthProvider();
+    p.setCustomParameters({ prompt:'select_account' });
+    try { await this.auth.signInWithPopup(p); }
+    catch(e){
+      if(['auth/popup-blocked','auth/operation-not-supported-in-this-environment','auth/web-storage-unsupported'].includes(e.code)){
+        try { await this.auth.signInWithRedirect(p); } catch(e2){ this.mostrarLogin('login', this.msgError(e2)); }
+      } else if(e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') this.mostrarLogin('login', this.msgError(e));
+    }
+  },
+  async entrarCorreo(crear){
+    const email = document.getElementById('nl-email').value.trim().toLowerCase();
+    const clave = document.getElementById('nl-clave').value;
+    if(!email || !clave){ this.mostrarLogin('login', 'Escribe tu correo y tu clave.'); return; }
+    try {
+      if(crear){
+        if(clave.length < 8){ this.mostrarLogin('login', 'La clave debe tener al menos 8 caracteres.'); return; }
+        const r = await this.auth.createUserWithEmailAndPassword(email, clave);
+        await r.user.sendEmailVerification();
+      } else await this.auth.signInWithEmailAndPassword(email, clave);
+    } catch(e){ this.mostrarLogin('login', this.msgError(e)); }
+  },
+  async olvideClave(){
+    const email = document.getElementById('nl-email').value.trim().toLowerCase();
+    if(!email){ this.mostrarLogin('login', 'Escribe tu correo arriba y vuelve a tocar "Olvidé mi clave".'); return; }
+    try { await this.auth.sendPasswordResetEmail(email); this.mostrarLogin('login', '✓ Te enviamos un correo a '+email+' para cambiar la clave.', true); }
+    catch(e){ this.mostrarLogin('login', this.msgError(e)); }
+  },
+  async yaVerifique(){
+    try {
+      await this.auth.currentUser.reload();
+      await this.auth.currentUser.getIdToken(true);
+      if(this.auth.currentUser.emailVerified) this.alCambiarUsuario(this.auth.currentUser);
+      else this.mostrarLogin('verificar', 'Todavía no aparece verificado. Abre el enlace del correo y vuelve a intentar.');
+    } catch(e){ this.mostrarLogin('verificar', this.msgError(e)); }
+  },
+  async reenviarVerificacion(){
+    try { await this.auth.currentUser.sendEmailVerification(); this.mostrarLogin('verificar', '✓ Correo reenviado.', true); }
+    catch(e){ this.mostrarLogin('verificar', this.msgError(e)); }
+  },
+  async salir(){
+    if(this.cola().length && !confirm(`Hay ${this.cola().length} cambio(s) que todavía no han subido a la nube. Si cierras sesión ahora se pierden. ¿Cerrar de todas formas?`)) return;
+    this.desconectar();
+    this.guardarSesion(null);
+    this.guardarCola([]);
+    try { await this.auth?.signOut(); } catch(e){}
+    this.mostrarLogin('login');
+  },
+  msgError(e){
+    const m = {
+      'auth/invalid-credential':'Correo o clave incorrectos.',
+      'auth/wrong-password':'Clave incorrecta.',
+      'auth/user-not-found':'No hay una cuenta con ese correo. Toca "Crear cuenta".',
+      'auth/email-already-in-use':'Ese correo ya tiene cuenta. Toca "Entrar".',
+      'auth/invalid-email':'El correo no es válido.',
+      'auth/weak-password':'La clave es muy débil.',
+      'auth/too-many-requests':'Demasiados intentos. Espera unos minutos.',
+      'auth/network-request-failed':'Sin conexión a internet.',
+      'auth/unauthorized-domain':'Este sitio no está autorizado en Firebase.',
+      'permission-denied':'No tienes permiso para esto.',
+      'unavailable':'Sin conexión con la nube.',
+    };
+    return m[e.code] || (e.message || String(e));
+  },
+  error(e, que){
+    console.error('NUBE', que, e);
+    if(e && e.code === 'permission-denied'){ toast('🔒 Sin permiso para '+que+'.','err'); return; }
+    if(e && e.code === 'unavailable') return;
+    toast('⚠ Error al '+que+': '+this.msgError(e),'err');
+  },
+
+  // ── interfaz ──
+  mostrarLogin(paso, msg, okMsg){
+    const ov = document.getElementById('nube-login'); if(!ov) return;
+    ov.style.display = 'flex';
+    this.aplicarPermisosUI();
+    const c = document.getElementById('nl-cuerpo');
+    const aviso = msg ? `<div class="nl-msg ${okMsg?'ok':''}">${esc(msg)}</div>` : '';
+    const u = this.auth?.currentUser;
+    if(paso === 'cargando') c.innerHTML = `<div class="nl-sub">Conectando…</div>`;
+    else if(paso === 'sinred') c.innerHTML = `<div class="nl-sub">No hay conexión a internet. Para entrar la primera vez en este dispositivo necesitas señal.</div><button class="btn btn-p nl-btn" onclick="location.reload()">Reintentar</button>`;
+    else if(paso === 'login') c.innerHTML = `${aviso}
+      <button class="btn nl-btn nl-google" onclick="NUBE.entrarGoogle()"><svg width="18" height="18" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="m6.3 14.7 6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg> Entrar con Google</button>
+      <div class="nl-o">o con correo y clave</div>
+      <input type="email" id="nl-email" placeholder="Correo" autocomplete="username" inputmode="email">
+      <input type="password" id="nl-clave" placeholder="Clave" autocomplete="current-password" onkeydown="if(event.key==='Enter')NUBE.entrarCorreo(false)">
+      <button class="btn btn-p nl-btn" onclick="NUBE.entrarCorreo(false)">Entrar</button>
+      <div class="nl-links"><a href="#" onclick="NUBE.entrarCorreo(true);return false">Crear cuenta</a> · <a href="#" onclick="NUBE.olvideClave();return false">Olvidé mi clave</a></div>
+      <div class="nl-nota">Solo entran los correos que el administrador haya autorizado.</div>`;
+    else if(paso === 'verificar') c.innerHTML = `${aviso}<div class="nl-sub">Te enviamos un correo a <strong>${esc(u?.email||'')}</strong>. Abre el enlace para confirmar que el correo es tuyo y luego toca el botón.</div>
+      <button class="btn btn-p nl-btn" onclick="NUBE.yaVerifique()">Ya lo confirmé</button>
+      <div class="nl-links"><a href="#" onclick="NUBE.reenviarVerificacion();return false">Reenviar correo</a> · <a href="#" onclick="NUBE.salir();return false">Usar otro correo</a></div>`;
+    else if(paso === 'sinpermiso') c.innerHTML = `<div class="nl-sub">El correo <strong>${esc(msg||'')}</strong> todavía no tiene acceso a la app.</div><div class="nl-nota">Pídele al administrador que te agregue en <em>Usuarios y permisos</em> y vuelve a entrar.</div>
+      <button class="btn btn-p nl-btn" onclick="NUBE.alCambiarUsuario(NUBE.auth.currentUser)">Volver a intentar</button>
+      <div class="nl-links"><a href="#" onclick="NUBE.salir();return false">Usar otro correo</a></div>`;
+    else if(paso === 'subir'){
+      let n = 0; TABLAS.forEach(t=>{ if(t!=='auditoria') n += DB.get(t).length; });
+      c.innerHTML = `<div class="nl-sub">La nube de MarVic está vacía. ¿Subimos los datos que tiene este dispositivo para que todos los vean?</div>
+        <div class="nl-nota">Este dispositivo tiene <strong>${n}</strong> registros (leche, inventario, animales, gastos…). Hazlo desde el dispositivo que tenga los datos más completos y al día.</div>
+        <button class="btn btn-p nl-btn" id="nl-subir-btn" onclick="NUBE.subirTodo()">☁ Subir estos datos a la nube</button>
+        <div class="nl-links"><a href="#" onclick="NUBE.salir();return false">Ahora no, cerrar sesión</a></div>`;
+    }
+  },
+  ocultarLogin(){ const ov = document.getElementById('nube-login'); if(ov) ov.style.display = 'none'; this.aplicarPermisosUI(); },
+  aplicarPermisosUI(){
+    document.querySelectorAll('.solo-admin').forEach(e=>e.style.display = this.esAdmin() ? '' : 'none');
+    document.body.classList.toggle('modo-lector', this.activa() && !this.puedeEditar());
+    const bl = document.getElementById('banner-lector'); if(bl) bl.style.display = (this.activa() && !this.puedeEditar()) ? '' : 'none';
+  },
+  estado(){
+    const el = document.getElementById('sb-nube'), cu = document.getElementById('nu-cuenta');
+    const s = this.sesion();
+    if(!s){ if(el) el.innerHTML = ''; if(cu) cu.innerHTML = ''; return; }
+    const n = this.cola().length;
+    const linea = !navigator.onLine || !this.db ? ['📴','Sin conexión', n ? n+' cambio(s) esperando señal' : 'Trabajando con lo guardado aquí']
+      : n ? ['⏳','Subiendo…', n+' cambio(s) por confirmar']
+      : this.conectado ? ['☁','Sincronizado','Todos ven lo mismo'] : ['☁','Conectando…',''];
+    if(el) el.innerHTML = `<div class="sb-nube-l">${linea[0]} <strong>${linea[1]}</strong>${linea[2]?`<div>${linea[2]}</div>`:''}</div>
+      <div class="sb-nube-u" title="${esc(s.email)}">${esc(s.nombre || s.email)}<span>${this.ROLES[s.rol]||''}</span></div>
+      <button class="sb-btn sb-btn-n" onclick="NUBE.salir()" style="margin-top:4px">Cerrar sesión</button>`;
+    if(cu) cu.innerHTML = `<div style="display:flex;gap:12px;align-items:center;flex-wrap:wrap">
+        <div style="font-size:26px">${linea[0]}</div>
+        <div style="flex:1;min-width:180px"><div style="font-weight:700">${linea[1]}</div><div style="font-size:12px;color:var(--gris)">${linea[2]||''}</div></div>
+        <div style="min-width:180px"><div style="font-weight:700">${esc(s.nombre || s.email)}</div><div style="font-size:12px;color:var(--gris)">${esc(s.email)} · ${this.ROLES[s.rol]||''}</div></div>
+        <button class="btn btn-s btn-sm" onclick="NUBE.salir()">Cerrar sesión</button></div>
+      ${localStorage.getItem(PFX+'_copia_antes_nube') ? `<div style="margin-top:10px;font-size:12px;color:var(--gris)">Este dispositivo guardó una copia de lo que tenía antes de conectarse a la nube. <a href="#" onclick="NUBE.descargarCopia();return false">Descargar esa copia</a></div>` : ''}`;
+  },
+
+  // ── usuarios y permisos (solo administradores) ──
+  descargarCopia(){
+    const c = localStorage.getItem(PFX+'_copia_antes_nube'); if(!c) return;
+    const o = JSON.parse(c);
+    const b = new Blob([JSON.stringify({ version:'4.1', timestamp:o.fecha, finca:'El Palomar', datos:o.datos }, null, 1)], { type:'application/json' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'MarVic_copia_antes_de_nube_'+o.fecha.slice(0,10)+'.json'; a.click();
+  },
+  async renderUsuarios(){
+    this.estado(); this.aplicarPermisosUI();
+    const el = document.getElementById('nu-lista'); if(!el) return;
+    if(!this.esAdmin()){ el.innerHTML = ''; return; }
+    if(!this.db){ el.innerHTML = '<div class="al al-warn">Se necesita conexión con la nube.</div>'; return; }
+    el.innerHTML = '<div style="font-size:13px;color:var(--gris)">Cargando…</div>';
+    try {
+      const snap = await this.db.collection(`${this.RUTA}/usuarios`).get();
+      const us = snap.docs.map(d=>({ email:d.id, ...d.data() })).sort((a,b)=>a.email.localeCompare(b.email));
+      const yo = this.sesion().email;
+      const filaDueno = e=>`<tr><td><strong>${esc(e)}</strong>${e===yo?' <span class="badge bv">tú</span>':''}</td><td>Dueño</td><td><span class="badge bv">Administrador</span></td><td style="font-size:11px;color:var(--gris)">Fijo, no se puede quitar</td></tr>`;
+      el.innerHTML = `<table><thead><tr><th>Correo</th><th>Nombre</th><th>Permiso</th><th></th></tr></thead><tbody>
+        ${this.DUENOS.map(filaDueno).join('')}
+        ${us.filter(u=>!this.DUENOS.includes(u.email)).map(u=>`<tr><td><strong>${esc(u.email)}</strong>${u.email===yo?' <span class="badge bv">tú</span>':''}</td><td>${esc(u.nombre||'—')}</td>
+          <td><select onchange="NUBE.cambiarRol('${esc(u.email)}',this.value)">${Object.entries(this.ROLES).map(([k,v])=>`<option value="${k}" ${u.rol===k?'selected':''}>${v}</option>`).join('')}</select></td>
+          <td><button class="btn btn-d btn-sm" onclick="NUBE.quitarUsuario('${esc(u.email)}')">Quitar acceso</button></td></tr>`).join('')}
+      </tbody></table>`;
+    } catch(e){ el.innerHTML = `<div class="al al-err">No se pudo cargar: ${esc(this.msgError(e))}</div>`; }
+  },
+  async agregarUsuario(){
+    const email = document.getElementById('nu-email').value.trim().toLowerCase();
+    const nombre = document.getElementById('nu-nombre').value.trim();
+    const rol = document.getElementById('nu-rol').value;
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){ toast('Escribe un correo válido','err'); return; }
+    if(this.DUENOS.includes(email)){ toast('Ese correo ya es dueño y administrador','warn'); return; }
+    try {
+      await this.db.doc(`${this.RUTA}/usuarios/${email}`).set({ rol, nombre, agregadoPor:this.sesion().email, fecha:new Date().toISOString() });
+      log('usuarios','PERMISO',`${email} → ${this.ROLES[rol]}`);
+      document.getElementById('nu-email').value = ''; document.getElementById('nu-nombre').value = '';
+      toast(`✓ ${email} ya puede entrar como ${this.ROLES[rol]}`);
+      this.renderUsuarios();
+    } catch(e){ this.error(e, 'dar el permiso'); }
+  },
+  async cambiarRol(email, rol){
+    try { await this.db.doc(`${this.RUTA}/usuarios/${email}`).update({ rol }); log('usuarios','PERMISO',`${email} → ${this.ROLES[rol]}`); toast('✓ Permiso actualizado'); }
+    catch(e){ this.error(e, 'cambiar el permiso'); this.renderUsuarios(); }
+  },
+  async quitarUsuario(email){
+    if(!confirm(`¿Quitarle el acceso a ${email}? No podrá volver a entrar hasta que le des permiso de nuevo.`)) return;
+    try { await this.db.doc(`${this.RUTA}/usuarios/${email}`).delete(); log('usuarios','QUITAR ACCESO',email); toast('Acceso retirado'); this.renderUsuarios(); }
+    catch(e){ this.error(e, 'quitar el acceso'); }
+  },
 };
 
 
@@ -2383,7 +2888,7 @@ const S = {
       try{
         const b = JSON.parse(e.target.result);
         if(!b.datos) throw new Error('Formato inválido');
-        if(!confirm('¿Restaurar los datos de este respaldo?\n\nFecha: '+new Date(b.timestamp).toLocaleString('es-CO')+'\n\nSe reemplazarán los datos actuales.')) return;
+        if(!confirm('¿Restaurar los datos de este respaldo?\n\nFecha: '+new Date(b.timestamp).toLocaleString('es-CO')+'\n\n'+(NUBE.activa()?'Se reemplazarán los datos de TODOS los dispositivos conectados a la nube.':'Se reemplazarán los datos actuales.'))) return;
         TABLAS.forEach(t=>{ if(Array.isArray(b.datos[t])) DB.set(t,b.datos[t]); });
         this.ultimoBackup = b.timestamp;
         const cfg = this.cfg();
@@ -2515,6 +3020,7 @@ function toast(msg,tipo='ok'){
 //  NAVEGACIÓN
 // ═══════════════════════════════════════════════════════════════
 const TITULOS = {
+  usuarios:'Cuenta y usuarios',
   dashboard:'Dashboard', ganado:'Inventario de ganado', leche:'Producción de leche',
   liquidacion:'Liquidación de leche', trabajadores:'Trabajadores', insumos:'Insumos y productos',
   infraestructura:'Infraestructura y tierras', otros:'Otros gastos', financiero:'Dashboard financiero',
@@ -2549,6 +3055,7 @@ function ir(id, el){
     sanidad: renderSanidad,
     reproduccion: renderReproduccion,
     iatf: ()=>RA.render(),
+    usuarios: ()=>NUBE.renderUsuarios(),
   };
   if(acciones[id]) acciones[id]();
 }
@@ -4670,7 +5177,7 @@ const GD = {
   },
 
   async restaurarDesde(fileId, nombre){
-    if(!confirm(`¿Restaurar el backup "${nombre}"?\n\nSe reemplazarán los datos actuales.`)) return;
+    if(!confirm(`¿Restaurar el backup "${nombre}"?\n\n${NUBE.activa()?'Se reemplazarán los datos de TODOS los dispositivos conectados a la nube.':'Se reemplazarán los datos actuales.'}`)) return;
     try{
       toast('🔄 Descargando desde Drive...','warn');
       const res=await fetch(`https://www.googleapis.com/drive/v3/files/${fileId}?alt=media`,{headers:{Authorization:'Bearer '+this.token}});
@@ -4817,6 +5324,9 @@ function migrarDesdV3(){
     localStorage.removeItem(PFX+'pendiente_cierre');
     setTimeout(()=>toast('⚠ La sesión anterior cerró con cambios sin respaldar. Verifica tus datos.','warn'),1000);
   }
+
+  // ── Nube: sesión y sincronización ──
+  NUBE.init();
 
   // ── Actualización periódica del sidebar ──
   setInterval(()=>{ S.actualizarSidebar(); verificarAlertaOrdeno(); }, 60000);
