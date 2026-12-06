@@ -1530,7 +1530,7 @@ const PFX = 'ep4_';
 // ── Service Worker (modo offline) ──
 if('serviceWorker' in navigator){
   const swCode = `
-const CACHE='ep-v4.5';
+const CACHE='ep-v4.6';
 const URLS=[location.href];
 self.addEventListener('install',e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(URLS))); self.skipWaiting(); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))); self.clients.claim(); });
@@ -3226,7 +3226,13 @@ function eliminarLote(id){
 // convención que invActual(), pero con alcance por lote).
 function invActualLote(loteId){
   const inv={};
-  DB.get('ganado').filter(d=>String(d.lote)===String(loteId)).forEach(d=>{ inv[d.cat]=d.cant; });
+  // Vale el registro más reciente de cada descripción: primero por fecha y luego por la hora
+  // en que se creó (va en el id). No se usa el orden del arreglo, porque con la nube los
+  // cambios que un teléfono tenía guardados sin señal pueden llegar después y quedar de últimos.
+  const ts = r=>{ const n = parseInt(String(r.id),10); return isNaN(n)?0:n; };
+  DB.get('ganado').filter(d=>String(d.lote)===String(loteId))
+    .map((d,i)=>[d,i]).sort((x,y)=>String(x[0].fecha||'').localeCompare(String(y[0].fecha||'')) || ts(x[0])-ts(y[0]) || x[1]-y[1])
+    .forEach(([d])=>{ inv[String(d.cat).trim()]=d.cant; });
   return inv;
 }
 function totalLote(loteId){ return Object.values(invActualLote(loteId)).reduce((a,b)=>a+Number(b||0),0); }
