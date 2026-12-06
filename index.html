@@ -386,7 +386,7 @@ setTimeout(function(){
     <h1 class="sb-marca">MARVIC</h1>
     <span class="sb-tag">Majagual · La Mojana, Sucre</span>
     <div class="sb-lema">TRADICIÓN · GENÉTICA · FUTURO</div>
-    <div class="sb-ver">v5.0 · Nube MarVic</div>
+    <div class="sb-ver">v5.1 · Nube MarVic</div>
   </div>
   <nav>
     <div class="nav-sec">Principal</div>
@@ -1525,12 +1525,26 @@ setTimeout(function(){
 // ═══════════════════════════════════════════════════════════════
 
 const VER = '4.1';
+const APP_BUILD = '5.1-2026-12-06';
+function buscarActualizacion(){
+  if(location.protocol==='file:' || !navigator.onLine) return;
+  const url = location.origin + location.pathname;
+  fetch(url, {cache:'reload'}).then(r=>r.ok?r.text():'').then(t=>{
+    const m = t.match(/const APP_BUILD = '([^']+)'/);
+    if(!m || m[1]===APP_BUILD) { sessionStorage.removeItem('ep_recarga'); return; }
+    const n = Number(sessionStorage.getItem('ep_recarga')||0);
+    if(n>=2) return;   // evita recargas sin fin
+    sessionStorage.setItem('ep_recarga', n+1);
+    toast('🔄 Hay una versión nueva de la app. Actualizando…','warn');
+    setTimeout(()=>location.reload(), 1500);
+  }).catch(()=>{});
+}
 const PFX = 'ep4_';
 
 // ── Service Worker (modo offline) ──
 if('serviceWorker' in navigator){
   const swCode = `
-const CACHE='ep-v4.6';
+const CACHE='ep-v5.1';
 const URLS=[location.href];
 self.addEventListener('install',e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(URLS))); self.skipWaiting(); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))); self.clients.claim(); });
@@ -1703,7 +1717,10 @@ const NUBE = {
     next.forEach(r=>{
       if(!r || typeof r !== 'object') return;
       if(r.id == null || r.id === '') r.id = Date.now()+'_'+Math.random().toString(36).slice(2,7);
-      if(typeof r._o !== 'number') r._o = ++maxO;
+      // El orden es la hora de creación (nunca menor que el último conocido). Así un registro
+      // hecho sin señal en otro teléfono, que llega tarde a la nube, queda en su puesto real
+      // y no tapa los cambios que se hicieron después en otro dispositivo.
+      if(typeof r._o !== 'number'){ r._o = Math.max(maxO + 1, Date.now()); maxO = r._o; }
       const id = String(r.id).replace(/\//g,'_');
       if(vistos.has(id)) return;
       vistos.add(id);
@@ -5462,6 +5479,9 @@ function migrarDesdV3(){
 
   // ── Nube: sesión y sincronización ──
   NUBE.init();
+
+  // ── Actualización: si en GitHub ya hay una versión más nueva, se carga sola ──
+  buscarActualizacion();
 
   // ── Actualización periódica del sidebar ──
   setInterval(()=>{ S.actualizarSidebar(); verificarAlertaOrdeno(); }, 60000);
