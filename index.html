@@ -386,7 +386,7 @@ setTimeout(function(){
     <h1 class="sb-marca">MARVIC</h1>
     <span class="sb-tag">Majagual · La Mojana, Sucre</span>
     <div class="sb-lema">TRADICIÓN · GENÉTICA · FUTURO</div>
-    <div class="sb-ver">v5.1 · Nube MarVic</div>
+    <div class="sb-ver">v5.2 · Nube MarVic</div>
   </div>
   <nav>
     <div class="nav-sec">Principal</div>
@@ -1525,7 +1525,7 @@ setTimeout(function(){
 // ═══════════════════════════════════════════════════════════════
 
 const VER = '4.1';
-const APP_BUILD = '5.1-2026-12-06';
+const APP_BUILD = '5.2-2026-12-06';
 function buscarActualizacion(){
   if(location.protocol==='file:' || !navigator.onLine) return;
   const url = location.origin + location.pathname;
@@ -1544,7 +1544,7 @@ const PFX = 'ep4_';
 // ── Service Worker (modo offline) ──
 if('serviceWorker' in navigator){
   const swCode = `
-const CACHE='ep-v5.1';
+const CACHE='ep-v5.2';
 const URLS=[location.href];
 self.addEventListener('install',e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(URLS))); self.skipWaiting(); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))); self.clients.claim(); });
@@ -3464,7 +3464,7 @@ const INVX = {
     if(d.esperadoPropio!=null && d.esperadoPropio!==pP) avisos.push(`El Excel dice ${d.esperadoPropio} cabezas sin la compañía y los lotes de ganado propio suman ${pP}.`);
     const usados=new Set(d.lotes.map(l=>this.buscar(l)).filter(Boolean).map(l=>String(l.id)));
     const ceros=DB.get('lotes').filter(l=>!usados.has(String(l.id)) && totalLote(l.id)>0);
-    const yaCorte = DB.get('ganado').some(x=>x.corte===d.fecha);
+    const yaCorte = DB.get('ganado').some(x=>String(x.obs||'').startsWith('Inventario '+fFecha(d.fecha)));
     el.innerHTML = `<div style="font-size:12px;color:var(--gris);margin-bottom:6px">Archivo: ${esc(d.archivo)}</div>
       <div style="display:flex;gap:14px;flex-wrap:wrap;font-weight:700;margin-bottom:8px"><span>🐄 Propio: ${pP}</span><span>🤝 Compañía: ${pC}</span><span>🐴 Equinos: ${pE}</span></div>
       ${yaCorte?`<div class="al al-warn" style="margin-bottom:8px">⚠ Ya hay un inventario cargado con fecha ${fFecha(d.fecha)}. Si lo carga de nuevo, quedan las cifras de este archivo.</div>`:''}
@@ -3480,7 +3480,8 @@ const INVX = {
   aplicar(){
     const d=this.datos; if(!d) return;
     const fecha=document.getElementById('imp-inv-fecha').value; if(!fecha){ toast('Ponga la fecha del conteo','err'); return; }
-    const etiqueta='Inventario '+fFecha(fecha), tag={corte:fecha}, usados=new Set();
+    const etiqueta='Inventario '+fFecha(fecha), usados=new Set(), nuevos_ids=[];
+    const agregar = r=>{ const x=DB.add('ganado', r); if(x) nuevos_ids.push(String(x.id)); };
     d.lotes.forEach((x,i)=>{
       let l=this.buscar(x);
       if(!l) l=DB.add('lotes',{nombre:x.nombre, grupo:x.grupo, orden:lotesList().length+i, activo:true});
@@ -3488,17 +3489,28 @@ const INVX = {
       if(!l) return;
       usados.add(String(l.id));
       const inv=invActualLote(l.id), nuevos=new Set(x.items.map(y=>y[0]));
-      Object.keys(inv).forEach(cat=>{ if(!nuevos.has(cat) && Number(inv[cat])!==0) DB.add('ganado',{fecha, cat, cant:0, lote:l.id, motivo:'Ajuste de inventario', obs:etiqueta+' — ya no aparece en este lote', ...tag}); });
-      x.items.forEach(([cat,cant])=>DB.add('ganado',{fecha, cat, cant, lote:l.id, motivo:'Ajuste de inventario', obs:etiqueta+(x.obs[cat]?' — '+x.obs[cat]:''), ...tag}));
+      Object.keys(inv).forEach(cat=>{ if(!nuevos.has(cat) && Number(inv[cat])!==0) agregar({fecha, cat, cant:0, lote:l.id, motivo:'Ajuste de inventario', obs:etiqueta+' — ya no aparece en este lote'}); });
+      x.items.forEach(([cat,cant])=>agregar({fecha, cat, cant, lote:l.id, motivo:'Ajuste de inventario', obs:etiqueta+(x.obs[cat]?' — '+x.obs[cat]:'')}));
     });
     DB.get('lotes').filter(l=>!usados.has(String(l.id))).forEach(l=>{
       const inv=invActualLote(l.id);
-      Object.keys(inv).forEach(cat=>{ if(Number(inv[cat])!==0) DB.add('ganado',{fecha, cat, cant:0, lote:l.id, motivo:'Ajuste de inventario', obs:etiqueta+' — lote fuera del conteo', ...tag}); });
+      Object.keys(inv).forEach(cat=>{ if(Number(inv[cat])!==0) agregar({fecha, cat, cant:0, lote:l.id, motivo:'Ajuste de inventario', obs:etiqueta+' — lote fuera del conteo'}); });
     });
     log('lotes','INVENTARIO EXCEL',`${etiqueta} (${d.archivo}): propio ${this.tot('')}, compañía ${this.tot('compania')}, equinos ${this.tot('equinos')}`);
     cerrarModal('m-imp-inv'); this.datos=null;
     renderLotes(); try{ actualizarResumen(); renderDashboard(); }catch(e){}
+    if(!nuevos_ids.length){ toast('⚠ No se guardó nada. Revise que su usuario pueda editar e intente de nuevo.','err'); return; }
     toast(`✓ ${etiqueta} cargado: ${totalGrupoLotes('')} cabezas de ganado propio`);
+    // Comprobación: a los 10 s los registros deben seguir ahí (ya confirmados por la nube).
+    setTimeout(()=>{
+      const hay = new Set(DB.get('ganado').map(r=>String(r.id)));
+      const faltan = nuevos_ids.filter(id=>!hay.has(id)).length;
+      const pend = (typeof NUBE!=='undefined' && NUBE.activa()) ? NUBE.cola().filter(q=>q.t==='ganado').length : 0;
+      if(faltan) toast(`⚠ ${faltan} renglones del inventario no quedaron guardados. Vuelva a cargar el Excel con buena señal.`,'err');
+      else if(pend) toast(`☁ El inventario está guardado en este equipo; faltan ${pend} cambios por subir a la nube. Se suben solos al haber señal.`,'warn');
+      else toast('✓ Inventario guardado y sincronizado en la nube');
+      renderLotes(); try{ actualizarResumen(); renderDashboard(); }catch(e){}
+    }, 10000);
   }
 };
 
