@@ -551,10 +551,11 @@ setTimeout(function(){
     <div class="card-h"><span class="card-t">Total general</span><button class="btn btn-p btn-sm" onclick="abrirModalLote(null)">+ Nuevo lote</button></div>
     <div class="tw" style="padding:10px 14px;font-size:20px;font-weight:700;color:var(--verde3)" id="lotes-total-general">0 cabezas</div>
   </div>
-  <div class="card" id="corte-20261206-card" style="margin-bottom:12px;display:none">
-    <div class="card-h"><span class="card-t">📋 Inventario físico al 6 de diciembre de 2026</span></div>
-    <div class="tw" style="padding:10px 14px;font-size:13px">Carga el conteo del 6 dic 2026: 133 cabezas de ganado propio en 5 lotes, 53 terneros en compañía con Wilder y 4 caballos y yeguas. Los lotes que no estén en ese conteo quedan en cero. El historial anterior no se borra.
-      <div style="margin-top:10px"><button class="btn btn-p btn-sm" onclick="aplicarCorte20261206()">Cargar inventario del 6 dic</button></div></div>
+  <div class="card" id="imp-inv-card" style="margin-bottom:12px">
+    <div class="card-h"><span class="card-t">📥 Cargar inventario desde Excel</span>
+      <button class="btn btn-p btn-sm" onclick="document.getElementById('imp-inv-file').click()">Subir Excel</button></div>
+    <div class="tw" style="padding:8px 14px;font-size:12px;color:var(--gris)">Suba el Excel del conteo físico (hoja "Inventario"). Antes de guardar, la app le muestra cómo queda cada lote. Los lotes que no vengan en el Excel quedan en cero y el historial anterior se conserva.</div>
+    <input type="file" id="imp-inv-file" accept=".xlsx,.xls" style="display:none" onchange="INVX.leer(this)">
   </div>
   <div id="lotes-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-bottom:12px"></div>
   <div class="card" style="margin-bottom:12px">
@@ -1472,6 +1473,15 @@ setTimeout(function(){
       <div class="fg" style="grid-column:1/-1"><label>Grupo</label><select id="lt-grupo"><option value="">Ganado propio (cuenta en el total)</option><option value="compania">Ganado en compañía (aparte)</option><option value="equinos">Caballos y yeguas (aparte)</option></select></div>
     </div>
     <div class="modal-f"><button class="btn btn-s" onclick="cerrarModal('m-lote')">Cancelar</button><button class="btn btn-p" onclick="guardarLote()">Guardar</button></div>
+  </div>
+</div>
+
+<div class="mov" id="m-imp-inv">
+  <div class="modal" style="max-width:640px">
+    <div class="modal-t">Revisar inventario antes de cargarlo</div>
+    <div class="fg"><label>Fecha del conteo</label><input type="date" id="imp-inv-fecha"></div>
+    <div id="imp-inv-prev" style="max-height:55vh;overflow:auto;margin-top:8px"></div>
+    <div class="modal-f"><button class="btn btn-s" onclick="cerrarModal('m-imp-inv')">Cancelar</button><button class="btn btn-p" onclick="INVX.aplicar()">Cargar inventario</button></div>
   </div>
 </div>
 
@@ -3336,7 +3346,6 @@ function renderLotes(){
           <span style="font-weight:700;color:var(--verde3)">${totalGrupoLotes(g.id)}</span></div>` + ls.map(tarjeta).join('');
     }).join('');
   }
-  mostrarCorte20261206();
   const totEl = document.getElementById('lotes-total-general');
   if(totEl){
     const tP=totalGrupoLotes(''), tC=totalGrupoLotes('compania'), tE=totalGrupoLotes('equinos');
@@ -3356,50 +3365,119 @@ function renderLotes(){
   }
 }
 
-// Corte de inventario físico al 6 dic 2026 (Excel Inventario_MarVic_6_Diciembre_2026).
-// Se aplica una sola vez, con botón, para que no se duplique entre dispositivos:
-// si ya hay registros con corte:'2026-12-06' (también los que llegan de la nube), no se ofrece.
-const CORTE_20261206 = { fecha:'2026-12-06', etiqueta:'Corte 6 dic 2026', lotes:[
-  {nombre:'Lote Ordeño', grupo:'', items:[['Vacas',30],['Crías',30],['Ternera huérfana',1]]},
-  {nombre:'Lote Escotero El Palomar', grupo:'', items:[['Vacas escoteras',7],['Toro El Gavilán',1],['Toro Genio',1],['Terneros',2]]},
-  {nombre:'Lote Rico Rada', grupo:'', items:[['Vacas/Novillas',3],['Ternero',1]]},
-  {nombre:'Lote El Milagroso - La Parcela', grupo:'', items:[['Vacas/Novillas',48],['Terneros',4]], obs:{'Vacas/Novillas':'49 contadas menos 1 extraviada el 3 dic 2026'}},
-  {nombre:'Lote Los Gavilanes', grupo:'', items:[['Novillas',1],['Vacas paridas negocio Antonio Carlos',2],['Terneras negocio Antonio Carlos',2]]},
-  {nombre:'Compañía con Wilder', grupo:'compania', items:[['Terneros de ceba',53]]},
-  {nombre:'Caballos El Palomar', grupo:'equinos', items:[['Caballos',3]]},
-  {nombre:'Caballos El Milagroso - La Parcela', grupo:'equinos', items:[['Yeguas',1]]},
-]};
-function corte20261206Aplicado(){ return DB.get('ganado').some(d=>d.corte===CORTE_20261206.fecha); }
-function mostrarCorte20261206(){
-  const c=document.getElementById('corte-20261206-card'); if(!c) return;
-  const editable = !(typeof NUBE!=='undefined' && NUBE.activa && NUBE.activa() && !NUBE.puedeEditar());
-  c.style.display = (!corte20261206Aplicado() && editable) ? '' : 'none';
-}
-function aplicarCorte20261206(){
-  if(corte20261206Aplicado()){ toast('El inventario del 6 dic ya está cargado','warn'); mostrarCorte20261206(); return; }
-  const C = CORTE_20261206, norm = x=>String(x||'').trim().toLowerCase();
-  const tot = g=>C.lotes.filter(l=>l.grupo===g).reduce((a,l)=>a+l.items.reduce((b,i)=>b+i[1],0),0);
-  if(!confirm(`Se va a cargar el inventario del 6 dic 2026:\n\n🐄 Ganado propio: ${tot('')} cabezas\n🤝 Compañía con Wilder: ${tot('compania')}\n🐴 Caballos y yeguas: ${tot('equinos')}\n\nLos lotes que no estén en ese conteo quedan en cero. ¿Continuar?`)) return;
-  const tag = {corte:C.fecha};
-  const usados = new Set();
-  C.lotes.forEach((d,i)=>{
-    let l = DB.get('lotes').find(x=>norm(x.nombre)===norm(d.nombre));
-    if(!l){ l = DB.add('lotes',{nombre:d.nombre, grupo:d.grupo, orden:100+i, activo:true}); }
-    else if(grupoLote(l)!==d.grupo){ const arr=DB.get('lotes'); const k=arr.findIndex(x=>String(x.id)===String(l.id)); arr[k].grupo=d.grupo; DB.set('lotes',arr); }
-    if(!l) return;
-    usados.add(String(l.id));
-    const inv = invActualLote(l.id), nuevos = new Set(d.items.map(x=>x[0]));
-    Object.keys(inv).forEach(cat=>{ if(!nuevos.has(cat) && Number(inv[cat])>0) DB.add('ganado',{fecha:C.fecha, cat, cant:0, lote:l.id, motivo:'Ajuste de inventario', obs:C.etiqueta+' — ya no aparece en este lote', ...tag}); });
-    d.items.forEach(([cat,cant])=>DB.add('ganado',{fecha:C.fecha, cat, cant, lote:l.id, motivo:'Ajuste de inventario', obs:C.etiqueta+((d.obs&&d.obs[cat])?' — '+d.obs[cat]:''), ...tag}));
-  });
-  DB.get('lotes').filter(l=>!usados.has(String(l.id))).forEach(l=>{
-    const inv = invActualLote(l.id);
-    Object.keys(inv).forEach(cat=>{ if(Number(inv[cat])>0) DB.add('ganado',{fecha:C.fecha, cat, cant:0, lote:l.id, motivo:'Ajuste de inventario', obs:C.etiqueta+' — lote fuera del conteo', ...tag}); });
-  });
-  log('lotes','CORTE',`${C.etiqueta}: propio ${tot('')}, compañía ${tot('compania')}, equinos ${tot('equinos')}`);
-  renderLotes(); try{ actualizarResumen(); renderDashboard(); }catch(e){}
-  toast(`✓ Inventario del 6 dic cargado: ${totalGrupoLotes('')} cabezas de ganado propio`);
-}
+// ═══════════════════════════════════════════════════════════════
+//  INVX — cargar el inventario por lotes desde el Excel del conteo físico
+//  Lee la hoja "Inventario": cada lote es un título seguido de una fila
+//  "Descripción | Cant", sus renglones y una fila "Total". Una fila
+//  "Caballos/Yeguas" marca que los lotes siguientes son equinos, y un lote
+//  con "compañía" en el nombre va al grupo de compañía. Cada carga queda
+//  como registros nuevos en 'ganado' (no borra historial) y se sincroniza.
+// ═══════════════════════════════════════════════════════════════
+const INVX = {
+  datos: null,
+  norm(x){ return String(x??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim(); },
+  cargarLib(){
+    if(window.XLSX) return Promise.resolve(true);
+    return new Promise(ok=>{ const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'; s.onload=()=>ok(true); s.onerror=()=>ok(false); document.head.appendChild(s); });
+  },
+  async leer(inp){
+    const f = inp.files && inp.files[0]; inp.value=''; if(!f) return;
+    if(typeof NUBE!=='undefined' && NUBE.activa() && !NUBE.puedeEditar()){ toast('👁 Tu usuario es de solo consulta','warn'); return; }
+    if(!await this.cargarLib()){ toast('No se pudo abrir el lector de Excel. Revisa la conexión a internet.','err'); return; }
+    try {
+      const wb = XLSX.read(await f.arrayBuffer(), {type:'array', cellDates:true});
+      const nom = wb.SheetNames.find(n=>this.norm(n).includes('inventario')) || wb.SheetNames[0];
+      const filas = XLSX.utils.sheet_to_json(wb.Sheets[nom], {header:1, defval:null, blankrows:false});
+      const r = this.parsear(filas);
+      if(!r.lotes.length){ toast('No encontré lotes en la hoja "'+nom+'". Revisa el formato.','err'); return; }
+      const m = f.name.match(/(\d{1,2})[_\-\s]+(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|setiembre|octubre|noviembre|diciembre)[_\-\s]+(\d{4})/i);
+      const MES={enero:1,febrero:2,marzo:3,abril:4,mayo:5,junio:6,julio:7,agosto:8,septiembre:9,setiembre:9,octubre:10,noviembre:11,diciembre:12};
+      r.fecha = m ? `${m[3]}-${String(MES[m[2].toLowerCase()]).padStart(2,'0')}-${m[1].padStart(2,'0')}` : hoy();
+      r.archivo = f.name;
+      this.datos = r; this.vista();
+    } catch(e){ console.error(e); toast('No se pudo leer el Excel: '+e.message,'err'); }
+  },
+  parsear(filas){
+    const txt = v=>v==null?'':String(v).trim();
+    const num = v=>typeof v==='number'?v:(txt(v)!==''&&!isNaN(Number(txt(v)))?Number(txt(v)):null);
+    const esCab = a=>/^(descripci|item|ítem)/i.test(txt(a));
+    const lotes=[], avisos=[]; let grupo='', lote=null, esperadoPropio=null, esperadoTotal=null;
+    for(let i=0;i<filas.length;i++){
+      const a=txt(filas[i][0]), b=num(filas[i][1]), sig=filas[i+1]?filas[i+1][0]:null;
+      if(!a) continue;
+      if(lote){
+        if(/^total cabezas/i.test(this.norm(a))){ lote=null; }   // totales generales: cierran el lote
+        else if(/^total/i.test(a)){ lote.totalExcel=b; lote=null; continue; }
+        else
+        if(esCab(sig) && b==null){ lote=null; }   // empieza otro lote sin fila Total
+        else { if(b!=null) lote.items.push([a.replace(/\s+/g,' '), b]); continue; }
+      }
+      if(/total cabezas sin/i.test(this.norm(a)) || /sin la compa/i.test(this.norm(a))){ esperadoPropio=b; continue; }
+      if(/total cabezas con/i.test(this.norm(a))){ esperadoTotal=b; continue; }
+      if(b==null && esCab(sig)){
+        const g = /compan/.test(this.norm(a)) ? 'compania' : grupo;
+        lote = {nombre:a.replace(/\s+/g,' '), grupo:g, items:[], obs:{}}; lotes.push(lote); i++; continue;
+      }
+      if(b==null && /(caballo|yegua|equino)/.test(this.norm(a))){ grupo='equinos'; continue; }
+    }
+    // Los renglones negativos (p. ej. "Animal extraviado -1") se descuentan del primer renglón con animales del lote.
+    lotes.forEach(l=>{
+      const neg = l.items.filter(x=>x[1]<0); if(!neg.length) return;
+      l.items = l.items.filter(x=>x[1]>=0);
+      const base = l.items.find(x=>x[1]>0);
+      neg.forEach(([d,c])=>{ if(base){ base[1]+=c; l.obs[base[0]]=(l.obs[base[0]]?l.obs[base[0]]+'; ':'')+`${d}: ${c}`; } else avisos.push(`En "${l.nombre}" hay "${d}" (${c}) pero no hay animales de dónde descontarlo.`); });
+    });
+    lotes.forEach(l=>{ const t=l.items.reduce((a,x)=>a+x[1],0); if(l.totalExcel!=null && l.totalExcel!==t) avisos.push(`"${l.nombre}": los renglones suman ${t} y el Total del Excel dice ${l.totalExcel}.`); });
+    return {lotes, avisos, esperadoPropio, esperadoTotal};
+  },
+  tot(g){ return (this.datos?.lotes||[]).filter(l=>l.grupo===g).reduce((a,l)=>a+l.items.reduce((b,x)=>b+x[1],0),0); },
+  buscar(l){ return DB.get('lotes').find(x=>this.norm(x.nombre)===this.norm(l.nombre) && grupoLote(x)===l.grupo) || DB.get('lotes').find(x=>this.norm(x.nombre)===this.norm(l.nombre)); },
+  vista(){
+    const d=this.datos, el=document.getElementById('imp-inv-prev');
+    document.getElementById('imp-inv-fecha').value = d.fecha;
+    const opc = g=>GRUPOS_LOTE.map(x=>`<option value="${x.id}" ${x.id===g?'selected':''}>${x.icono} ${esc(x.titulo)}</option>`).join('');
+    const pP=this.tot(''), pC=this.tot('compania'), pE=this.tot('equinos');
+    const avisos=[...d.avisos];
+    if(d.esperadoPropio!=null && d.esperadoPropio!==pP) avisos.push(`El Excel dice ${d.esperadoPropio} cabezas sin la compañía y los lotes de ganado propio suman ${pP}.`);
+    const usados=new Set(d.lotes.map(l=>this.buscar(l)).filter(Boolean).map(l=>String(l.id)));
+    const ceros=DB.get('lotes').filter(l=>!usados.has(String(l.id)) && totalLote(l.id)>0);
+    const yaCorte = DB.get('ganado').some(x=>x.corte===d.fecha);
+    el.innerHTML = `<div style="font-size:12px;color:var(--gris);margin-bottom:6px">Archivo: ${esc(d.archivo)}</div>
+      <div style="display:flex;gap:14px;flex-wrap:wrap;font-weight:700;margin-bottom:8px"><span>🐄 Propio: ${pP}</span><span>🤝 Compañía: ${pC}</span><span>🐴 Equinos: ${pE}</span></div>
+      ${yaCorte?`<div class="al al-warn" style="margin-bottom:8px">⚠ Ya hay un inventario cargado con fecha ${fFecha(d.fecha)}. Si lo carga de nuevo, quedan las cifras de este archivo.</div>`:''}
+      ${avisos.map(a=>`<div class="al al-warn" style="margin-bottom:6px">⚠ ${esc(a)}</div>`).join('')}
+      ${d.lotes.map((l,i)=>{ const ex=this.buscar(l); const t=l.items.reduce((a,x)=>a+x[1],0);
+        return `<div class="card" style="margin-bottom:8px"><div class="card-h" style="flex-wrap:wrap;gap:6px"><span class="card-t">${esc(l.nombre)} · ${t}</span>
+          <span style="font-size:11px">${ex?'actualiza lote existente':'<b>lote nuevo</b>'}</span>
+          <select onchange="INVX.datos.lotes[${i}].grupo=this.value;INVX.vista()" style="font-size:12px">${opc(l.grupo)}</select></div>
+          <div class="tw"><table><tbody>${l.items.map(([c,n])=>`<tr><td>${esc(c)}${l.obs[c]?` <span style="font-size:11px;color:var(--gris)">(${esc(l.obs[c])})</span>`:''}</td><td class="tr">${n}</td></tr>`).join('')||eRow('Sin renglones')}</tbody></table></div></div>`; }).join('')}
+      ${ceros.length?`<div class="al al-warn">Quedan en cero porque no vienen en el Excel: ${ceros.map(l=>esc(l.nombre)+' ('+totalLote(l.id)+')').join(', ')}</div>`:''}`;
+    abrirModal('m-imp-inv');
+  },
+  aplicar(){
+    const d=this.datos; if(!d) return;
+    const fecha=document.getElementById('imp-inv-fecha').value; if(!fecha){ toast('Ponga la fecha del conteo','err'); return; }
+    const etiqueta='Inventario '+fFecha(fecha), tag={corte:fecha}, usados=new Set();
+    d.lotes.forEach((x,i)=>{
+      let l=this.buscar(x);
+      if(!l) l=DB.add('lotes',{nombre:x.nombre, grupo:x.grupo, orden:lotesList().length+i, activo:true});
+      else if(grupoLote(l)!==x.grupo){ const arr=DB.get('lotes'); const k=arr.findIndex(y=>String(y.id)===String(l.id)); arr[k].grupo=x.grupo; DB.set('lotes',arr); }
+      if(!l) return;
+      usados.add(String(l.id));
+      const inv=invActualLote(l.id), nuevos=new Set(x.items.map(y=>y[0]));
+      Object.keys(inv).forEach(cat=>{ if(!nuevos.has(cat) && Number(inv[cat])!==0) DB.add('ganado',{fecha, cat, cant:0, lote:l.id, motivo:'Ajuste de inventario', obs:etiqueta+' — ya no aparece en este lote', ...tag}); });
+      x.items.forEach(([cat,cant])=>DB.add('ganado',{fecha, cat, cant, lote:l.id, motivo:'Ajuste de inventario', obs:etiqueta+(x.obs[cat]?' — '+x.obs[cat]:''), ...tag}));
+    });
+    DB.get('lotes').filter(l=>!usados.has(String(l.id))).forEach(l=>{
+      const inv=invActualLote(l.id);
+      Object.keys(inv).forEach(cat=>{ if(Number(inv[cat])!==0) DB.add('ganado',{fecha, cat, cant:0, lote:l.id, motivo:'Ajuste de inventario', obs:etiqueta+' — lote fuera del conteo', ...tag}); });
+    });
+    log('lotes','INVENTARIO EXCEL',`${etiqueta} (${d.archivo}): propio ${this.tot('')}, compañía ${this.tot('compania')}, equinos ${this.tot('equinos')}`);
+    cerrarModal('m-imp-inv'); this.datos=null;
+    renderLotes(); try{ actualizarResumen(); renderDashboard(); }catch(e){}
+    toast(`✓ ${etiqueta} cargado: ${totalGrupoLotes('')} cabezas de ganado propio`);
+  }
+};
 
 // Migración única: crea los 3 lotes reales de la finca (Ordeño, Escotero
 // No.1, Escotero No.2) con el conteo vigente al día de la migración,
