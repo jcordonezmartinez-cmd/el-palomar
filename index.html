@@ -632,6 +632,7 @@ setTimeout(function(){
   <div class="ph"><h2>💵 Liquidación de leche</h2><p>Cálculo de pago por período · Historial de liquidaciones</p></div>
   <div class="tabs">
     <div class="tab active" onclick="tab(this,'tlq-nueva')">Nueva liquidación</div>
+    <div class="tab" onclick="tab(this,'tlq-descuentos')">Descuentos</div>
     <div class="tab" onclick="tab(this,'tlq-historial')">Historial</div>
   </div>
   <div id="tlq-nueva">
@@ -673,6 +674,42 @@ setTimeout(function(){
         <div class="tw" id="lq-detalle-tbl"></div>
         <div id="lq-detalle-tot" style="padding:8px 10px;text-align:right;font-weight:700;color:var(--verde);font-size:13px"></div>
       </div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-h"><span class="card-t">➖ Descuentos del período</span><button class="btn btn-s btn-sm" onclick="irADescuentos()">+ Agregar descuento</button></div>
+        <div class="tw" id="lq-desc-tbl"></div>
+        <div id="lq-neto-tot" style="padding:8px 10px;text-align:right;font-weight:700;font-size:13px"></div>
+      </div>
+    </div>
+  </div>
+  <div id="tlq-descuentos" style="display:none">
+    <div class="card" style="margin-bottom:14px">
+      <div class="card-h"><span class="card-t">➖ Dinero tomado del pago de la leche</span></div>
+      <div class="fgrid">
+        <div class="fg"><label>Fecha</label><input type="date" id="dsc-fecha"></div>
+        <div class="fg"><label>Valor (COP)</label><input type="text" id="dsc-valor" inputmode="numeric" autocomplete="off" placeholder="Ej: 150000" oninput="this.value=this.value.replace(/[^0-9]/g,'')"></div>
+        <div class="fg"><label>Destino del dinero</label>
+          <select id="dsc-destino" onchange="document.getElementById('dsc-otro-g').style.display=this.value==='Otro'?'block':'none'">
+            <option value="">Seleccionar...</option>
+            <option>Abono a préstamo / crédito</option>
+            <option>Insumos (sal, concentrado, melaza)</option>
+            <option>Medicamentos y vacunas</option>
+            <option>Pago o anticipo a trabajador</option>
+            <option>Transporte de la leche</option>
+            <option>Cuota de fomento / retención</option>
+            <option>Gastos de la finca</option>
+            <option>Gasto personal</option>
+            <option value="Otro">Otro (escribir)</option>
+          </select>
+        </div>
+        <div class="fg" id="dsc-otro-g" style="display:none"><label>¿Cuál destino?</label><input type="text" id="dsc-otro" autocomplete="off" placeholder="Escribe el destino"></div>
+        <div class="fg" style="grid-column:1/-1"><label>Detalle (opcional)</label><input type="text" id="dsc-obs" autocomplete="off" placeholder="Ej: cuota de diciembre, 4 bultos de sal, quién lo tomó"></div>
+      </div>
+      <div class="fa"><button class="btn btn-p btn-lg" onclick="guardarDescuentoLeche()">✓ Guardar descuento</button></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><span class="card-t">Descuentos del mes</span><input type="month" id="dsc-mes" style="padding:5px 8px;border:1px solid var(--gris2);border-radius:var(--r);font-size:12px" onchange="renderDescuentosLeche()"></div>
+      <div class="tw" id="dsc-tbl"></div>
+      <div id="dsc-tot" style="padding:8px 10px;text-align:right;font-weight:700;color:var(--rojo);font-size:13px"></div>
     </div>
   </div>
   <div id="tlq-historial" style="display:none">
@@ -1581,7 +1618,7 @@ function fechaDesplazada(diasOffset){
   d.setDate(d.getDate() + diasOffset);
   return fechaCO(d);
 }
-const TABLAS = ['ganado','leche','trabajadores','pagos','avances','insumos','infraestructura','otros','auditoria','liquidaciones','sanidad','reproduccion','animales','propietarios','lotes','iatf_protocolos','iatf_lotes','pajillas','pajillas_mov','fiv','iatf_cfg'];
+const TABLAS = ['ganado','leche','trabajadores','pagos','avances','insumos','infraestructura','otros','auditoria','liquidaciones','sanidad','reproduccion','animales','propietarios','lotes','iatf_protocolos','iatf_lotes','pajillas','pajillas_mov','fiv','iatf_cfg','descuentos_leche'];
 const CATS = ['Vacas en producción','Vacas horras','Novillas','Terneros','Terneras','Crías','Toros','Bueyes','Ganado de ceba'];
 const CATS_ANIMAL = ['Cría','Novilla','Vaca en producción','Vaca horra','Toro','Buey','Ganado de ceba'];
 const ESTADOS_ANIMAL = ['Activo','Vendido','Muerto','Descartado','Prestado'];
@@ -3131,6 +3168,7 @@ function tab(el, id){
   if(id==='ta-nube'){ GD.renderEstado(); if(GD.conectado) GD.listarBackups(); }
   if(id==='ta-hist'){ S.renderHistorial(); }
   if(id==='tlq-historial'){ renderHistorialLiquidaciones(); }
+  if(id==='tlq-descuentos'){ iniciarDescuentosLeche(); }
   if(id==='ta2-alertas'){ renderAlertasAnimales(); }
   if(id==='ta2-prop'){ renderPropietarios(); }
 }
@@ -4240,7 +4278,11 @@ function calcularLiquidacion(){
   const promDia = nd?totalLitros/nd:0;
   const precioPromedio = totalLitros>0?totalValor/totalLitros:0;
 
-  _lqDatos = { ini, fin, dias, totalLitros, totalValor, nd, promDia, precioPromedio };
+  const descuentos = DB.get('descuentos_leche').filter(x=>x.fecha>=ini&&x.fecha<=fin).sort((a,b)=>a.fecha.localeCompare(b.fecha));
+  const totalDesc = descuentos.reduce((a,x)=>a+Number(x.valor||0),0);
+  const neto = totalValor - totalDesc;
+
+  _lqDatos = { ini, fin, dias, totalLitros, totalValor, nd, promDia, precioPromedio, descuentos, totalDesc, neto };
 
   // Render resumen box
   document.getElementById('lq-periodo-txt').textContent = `Período: ${fFecha(ini)} — ${fFecha(fin)}`;
@@ -4249,7 +4291,9 @@ function calcularLiquidacion(){
     <div class="liq-kpi"><div class="liq-kpi-v">${nd}</div><div class="liq-kpi-l">Días registrados</div></div>
     <div class="liq-kpi"><div class="liq-kpi-v">${promDia.toFixed(1)}</div><div class="liq-kpi-l">Prom. L/día</div></div>
     <div class="liq-kpi"><div class="liq-kpi-v">${fCOP(precioPromedio)}</div><div class="liq-kpi-l">Precio prom./L</div></div>
-    <div class="liq-kpi"><div class="liq-kpi-v" style="font-size:16px">${fCOP(totalValor)}</div><div class="liq-kpi-l">Valor total</div></div>`;
+    <div class="liq-kpi"><div class="liq-kpi-v" style="font-size:16px">${fCOP(totalValor)}</div><div class="liq-kpi-l">Valor bruto</div></div>
+    <div class="liq-kpi"><div class="liq-kpi-v" style="font-size:16px">− ${fCOP(totalDesc)}</div><div class="liq-kpi-l">Descuentos (${descuentos.length})</div></div>
+    <div class="liq-kpi" style="background:rgba(255,255,255,.28)"><div class="liq-kpi-v" style="font-size:17px">${fCOP(neto)}</div><div class="liq-kpi-l">Neto a recibir</div></div>`;
 
   // Render tabla detalle
   let rows = dias.map(d=>`
@@ -4264,6 +4308,11 @@ function calcularLiquidacion(){
     ? `<table><thead><tr><th>Fecha</th><th class="tr">Litros</th><th class="tr">Precio/L</th><th class="tr">Valor día</th><th class="tc">Turnos</th></tr></thead><tbody>${rows}</tbody></table>`
     : `<table><tbody>${eRow('Sin registros de leche en ese período')}</tbody></table>`;
   document.getElementById('lq-detalle-tot').textContent = `Total: ${totalLitros.toFixed(1)}L · ${fCOP(totalValor)}`;
+
+  document.getElementById('lq-desc-tbl').innerHTML = descuentos.length
+    ? `<table><thead><tr><th>Fecha</th><th>Destino</th><th>Detalle</th><th class="tr">Valor</th></tr></thead><tbody>${descuentos.map(x=>`<tr><td>${fFecha(x.fecha)}</td><td><span class="badge bg">${escDsc(x.destino)}</span></td><td style="color:var(--gris)">${escDsc(x.obs)||'—'}</td><td class="tr" style="color:var(--rojo)">− ${fCOP(x.valor)}</td></tr>`).join('')}</tbody></table>`
+    : `<table><tbody>${eRow('Sin descuentos en este período')}</tbody></table>`;
+  document.getElementById('lq-neto-tot').innerHTML = `Bruto ${fCOP(totalValor)} − Descuentos ${fCOP(totalDesc)} = <span style="color:var(--verde)">Neto ${fCOP(neto)}</span>`;
 
   document.getElementById('lq-resultado').style.display='block';
 }
@@ -4280,9 +4329,12 @@ function guardarLiquidacion(){
     dias: _lqDatos.nd,
     promDia: _lqDatos.promDia,
     precioPromedio: _lqDatos.precioPromedio,
+    descuentos: _lqDatos.totalDesc,
+    neto: _lqDatos.neto,
+    descDetalle: _lqDatos.descuentos.map(x=>({fecha:x.fecha,destino:x.destino,valor:x.valor,obs:x.obs||''})),
   };
   DB.add('liquidaciones', lq);
-  log('sistema','LIQUIDACION',`Período ${lq.periodo} · ${lq.litros.toFixed(1)}L · ${fCOP(lq.valor)}`);
+  log('sistema','LIQUIDACION',`Período ${lq.periodo} · ${lq.litros.toFixed(1)}L · Bruto ${fCOP(lq.valor)} · Desc. ${fCOP(lq.descuentos)} · Neto ${fCOP(lq.neto)}`);
   toast('✓ Liquidación guardada en historial');
 }
 
@@ -4298,9 +4350,10 @@ function renderHistorialLiquidaciones(){
       <div style="flex:1">
         <div style="font-weight:700;font-size:13px">📅 ${lq.periodo}</div>
         <div style="font-size:11px;color:var(--gris)">${lq.dias} días · ${Number(lq.litros).toFixed(1)}L · Prom ${Number(lq.promDia).toFixed(1)}L/día</div>
+        ${lq.descuentos?`<div style="font-size:11px;color:var(--gris)">Bruto ${fCOP(lq.valor)} · <span style="color:var(--rojo)">Desc. − ${fCOP(lq.descuentos)}</span>${(lq.descDetalle||[]).length?' ('+lq.descDetalle.map(x=>escDsc(x.destino)).join(', ')+')':''}</div>`:''}
       </div>
       <div style="text-align:right">
-        <div style="font-weight:700;color:var(--verde);font-size:14px">${fCOP(lq.valor)}</div>
+        <div style="font-weight:700;color:var(--verde);font-size:14px">${fCOP(lq.neto!=null?lq.neto:lq.valor)}</div>
         <div style="font-size:10px;color:var(--gris)">${fFecha(lq.fecha)}</div>
       </div>
       <button class="btn btn-d btn-sm" style="margin-left:8px" onclick="eliminar('liquidaciones','${lq.id}',renderHistorialLiquidaciones)">✕</button>
@@ -4321,17 +4374,66 @@ function exportLiquidacionExcel(){
     ['Días registrados:', d.nd],
     ['Promedio L/día:', d.promDia.toFixed(2)],
     ['Precio promedio/L:', fCOP(d.precioPromedio)],
-    ['Valor total:', fCOP(d.totalValor)],
+    ['Valor bruto:', fCOP(d.totalValor)],
+    ['Descuentos:', fCOP(d.totalDesc)],
+    ['NETO A RECIBIR:', fCOP(d.neto)],
     [''],
     ['DETALLE DIARIO'],
     ['Fecha','Litros','Precio/L','Valor día','Turnos'],
     ...d.dias.map(x=>[fFecha(x.fecha), Number(x.litros).toFixed(1), x.precio||'—', fCOP(x.valor), x.turnos.join('/')]),
     [''],
-    ['TOTAL', d.totalLitros.toFixed(1), '', fCOP(d.totalValor)]
+    ['TOTAL', d.totalLitros.toFixed(1), '', fCOP(d.totalValor)],
+    [''],
+    ['DESCUENTOS (dinero tomado del pago)'],
+    ['Fecha','Destino','Detalle','Valor'],
+    ...(d.descuentos.length ? d.descuentos.map(x=>[fFecha(x.fecha), x.destino, x.obs||'', fCOP(x.valor)]) : [['Sin descuentos en el período']]),
+    ['TOTAL DESCUENTOS','','',fCOP(d.totalDesc)],
+    [''],
+    ['NETO A RECIBIR','','',fCOP(d.neto)]
   ];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(header), 'Liquidación');
   XLSX.writeFile(wb, `Liquidacion_${d.ini}_${d.fin}.xlsx`);
   toast('✓ Excel de liquidación descargado');
+}
+
+// ── Descuentos al pago de la leche (fecha · destino · valor) ──
+function escDsc(t){ return String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function iniciarDescuentosLeche(){
+  const f=document.getElementById('dsc-fecha'); if(f && !f.value) f.value=hoy();
+  setMes('dsc-mes'); renderDescuentosLeche();
+}
+function irADescuentos(){
+  const t=[...document.querySelectorAll('#sec-liquidacion .tab')].find(x=>x.textContent.trim()==='Descuentos');
+  if(t) tab(t,'tlq-descuentos');
+}
+function guardarDescuentoLeche(){
+  const fecha=document.getElementById('dsc-fecha').value;
+  const valor=parseInt(document.getElementById('dsc-valor').value,10)||0;
+  let destino=document.getElementById('dsc-destino').value;
+  if(destino==='Otro') destino=document.getElementById('dsc-otro').value.trim();
+  const obs=document.getElementById('dsc-obs').value.trim();
+  if(!fecha){ toast('Indica la fecha del descuento','err'); return; }
+  if(valor<=0){ toast('El valor debe ser mayor a 0','err'); return; }
+  if(!destino){ toast('Indica para qué se tomó el dinero','err'); return; }
+  if(!DB.add('descuentos_leche',{fecha,valor,destino,obs})) return;
+  log('leche','DESCUENTO',`${fecha} · ${destino} · ${fCOP(valor)}`);
+  toast(`✓ Descuento de ${fCOP(valor)} guardado`);
+  ['dsc-valor','dsc-obs','dsc-otro'].forEach(id=>{ document.getElementById(id).value=''; });
+  document.getElementById('dsc-destino').value=''; document.getElementById('dsc-otro-g').style.display='none';
+  document.getElementById('dsc-mes').value=fecha.slice(0,7);
+  renderDescuentosLeche();
+  if(_lqDatos) calcularLiquidacion();
+}
+function renderDescuentosLeche(){
+  const mes=document.getElementById('dsc-mes')?.value||mesHoy();
+  const d=DB.get('descuentos_leche').filter(x=>x.fecha.startsWith(mes)).sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const el=document.getElementById('dsc-tbl'), tot=document.getElementById('dsc-tot');
+  if(!el) return;
+  if(!d.length){ el.innerHTML=`<table><tbody>${eRow('Sin descuentos este mes')}</tbody></table>`; tot.textContent=''; return; }
+  el.innerHTML=`<table><thead><tr><th>Fecha</th><th>Destino</th><th>Detalle</th><th class="tr">Valor</th><th></th></tr></thead><tbody>${d.map(x=>`<tr><td>${fFecha(x.fecha)}</td><td><span class="badge bg">${escDsc(x.destino)}</span></td><td style="color:var(--gris)">${escDsc(x.obs)||'—'}</td><td class="tr" style="color:var(--rojo)">− ${fCOP(x.valor)}</td><td><button class="btn btn-d btn-sm" onclick="eliminar('descuentos_leche','${x.id}',()=>{renderDescuentosLeche(); if(_lqDatos) calcularLiquidacion();})">✕</button></td></tr>`).join('')}</tbody></table>`;
+  const porDest={}; d.forEach(x=>{ porDest[x.destino]=(porDest[x.destino]||0)+Number(x.valor||0); });
+  const total=d.reduce((a,x)=>a+Number(x.valor||0),0);
+  tot.innerHTML=`<div style="font-weight:400;color:var(--gris);font-size:11px;margin-bottom:4px">${Object.entries(porDest).map(([k,v])=>`${escDsc(k)}: ${fCOP(v)}`).join(' · ')}</div>Total descontado: − ${fCOP(total)}`;
 }
 
 function imprimirLiquidacion(){
