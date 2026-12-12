@@ -335,6 +335,42 @@ tr:hover td{background:var(--crema)}
 .sb-nube-u{font-size:11px;color:#fff;margin-top:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sb-nube-u span{display:block;font-size:10px;color:var(--oro2)}
 #banner-lector{background:var(--oro2);color:var(--verde);font-size:12px;font-weight:700;text-align:center;padding:6px}
+
+/* ── Reporte de gastos tomados del pago de la leche (v5.3) ── */
+.gst-row{display:grid;grid-template-columns:1fr auto;gap:4px 10px;padding:8px 12px;border-bottom:1px solid var(--gris2);font-size:12px}
+.gst-row:last-child{border-bottom:none}
+.gst-bar{grid-column:1/-1;height:6px;background:var(--gris2);border-radius:3px;overflow:hidden}
+.gst-bar>i{display:block;height:100%;background:var(--rojo);border-radius:3px}
+.gst-sub{font-size:10px;color:var(--gris)}
+#lq-print{display:none}
+@media print{
+  @page{size:letter;margin:14mm}
+  body.imprimiendo-liq > *:not(#lq-print){display:none !important}
+  body.imprimiendo-liq #lq-print{display:block !important}
+  body.imprimiendo-liq{background:#fff !important;display:block !important;margin:0 !important;padding:0 !important;overflow:visible !important}
+  body.imprimiendo-liq #lq-print{width:100% !important;max-width:none !important;position:static !important}
+}
+.lqp{font-family:Arial,Helvetica,sans-serif;color:#111;font-size:11.5pt;line-height:1.35}
+.lqp h1{font-size:15pt;margin:0;font-family:Georgia,serif}
+.lqp .lqp-sub{font-size:10pt;color:#444;margin-top:2px}
+.lqp .lqp-cab{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2px solid #1f5130;padding-bottom:6px;margin-bottom:10px}
+.lqp h2{font-size:11.5pt;margin:14px 0 5px;text-transform:uppercase;letter-spacing:.4px;color:#1f5130}
+.lqp table{width:100%;border-collapse:collapse}
+.lqp th,.lqp td{padding:4px 6px;border-bottom:1px solid #ccc;text-align:left;vertical-align:top}
+.lqp th{background:#eef3ee;font-size:10pt}
+.lqp .r{text-align:right;white-space:nowrap}
+.lqp .liq td{border-bottom:1px dotted #bbb}
+.lqp .liq .tot td{border-top:1.5px solid #111;border-bottom:none;font-weight:700}
+.lqp .liq .neto td{font-size:13pt;font-weight:700;background:#eef3ee;border-bottom:2px solid #1f5130}
+.lqp .menos{color:#a11}
+.lqp .kp{display:flex;gap:8px;flex-wrap:wrap}
+.lqp .kp div{flex:1;min-width:90px;border:1px solid #ccc;border-radius:4px;padding:5px 7px}
+.lqp .kp b{display:block;font-size:12pt}
+.lqp .kp span{font-size:9pt;color:#555}
+.lqp .cierre{page-break-inside:avoid;break-inside:avoid}
+.lqp .firmas{display:flex;gap:40px;margin-top:38px}
+.lqp .firmas div{flex:1;border-top:1px solid #111;padding-top:4px;font-size:10pt;text-align:center}
+.lqp .pie{margin-top:14px;font-size:8.5pt;color:#777;text-align:center}
 </style>
 </head>
 <body>
@@ -386,7 +422,7 @@ setTimeout(function(){
     <h1 class="sb-marca">MARVIC</h1>
     <span class="sb-tag">Majagual · La Mojana, Sucre</span>
     <div class="sb-lema">TRADICIÓN · GENÉTICA · FUTURO</div>
-    <div class="sb-ver">v5.2 · Nube MarVic</div>
+    <div class="sb-ver">v5.3 · Nube MarVic</div>
   </div>
   <nav>
     <div class="nav-sec">Principal</div>
@@ -667,7 +703,7 @@ setTimeout(function(){
         <div class="card-h"><span class="card-t">Detalle diario</span>
           <div style="display:flex;gap:6px">
             <button class="btn btn-a btn-sm" onclick="exportLiquidacionExcel()">⬇ Excel</button>
-            <button class="btn btn-s btn-sm" onclick="imprimirLiquidacion()">🖨 Imprimir</button>
+            <button class="btn btn-s btn-sm" onclick="imprimirLiquidacion()">🖨 Imprimir liquidación</button>
             <button class="btn btn-p btn-sm" onclick="guardarLiquidacion()">💾 Guardar en historial</button>
           </div>
         </div>
@@ -675,7 +711,16 @@ setTimeout(function(){
         <div id="lq-detalle-tot" style="padding:8px 10px;text-align:right;font-weight:700;color:var(--verde);font-size:13px"></div>
       </div>
       <div class="card" style="margin-bottom:14px">
-        <div class="card-h"><span class="card-t">➖ Descuentos del período</span><button class="btn btn-s btn-sm" onclick="irADescuentos()">+ Agregar descuento</button></div>
+        <div class="card-h"><span class="card-t">📋 Reporte de gastos tomados del pago</span>
+          <div style="display:flex;gap:6px">
+            <button class="btn btn-s btn-sm" onclick="imprimirLiquidacion()">🖨 Liquidación</button>
+            <button class="btn btn-s btn-sm" onclick="irADescuentos()">+ Agregar gasto</button>
+          </div>
+        </div>
+        <div id="lq-gastos-rep"></div>
+      </div>
+      <div class="card" style="margin-bottom:14px">
+        <div class="card-h"><span class="card-t">➖ Detalle de descuentos del período</span></div>
         <div class="tw" id="lq-desc-tbl"></div>
         <div id="lq-neto-tot" style="padding:8px 10px;text-align:right;font-weight:700;font-size:13px"></div>
       </div>
@@ -1562,7 +1607,7 @@ setTimeout(function(){
 // ═══════════════════════════════════════════════════════════════
 
 const VER = '4.1';
-const APP_BUILD = '5.2-2026-12-06';
+const APP_BUILD = '5.3-2026-12-12';
 function buscarActualizacion(){
   if(location.protocol==='file:' || !navigator.onLine) return;
   const url = location.origin + location.pathname;
@@ -1581,7 +1626,7 @@ const PFX = 'ep4_';
 // ── Service Worker (modo offline) ──
 if('serviceWorker' in navigator){
   const swCode = `
-const CACHE='ep-v5.2';
+const CACHE='ep-v5.3';
 const URLS=[location.href];
 self.addEventListener('install',e=>{ e.waitUntil(caches.open(CACHE).then(c=>c.addAll(URLS))); self.skipWaiting(); });
 self.addEventListener('activate',e=>{ e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k))))); self.clients.claim(); });
@@ -2923,7 +2968,7 @@ const S = {
     if(dot) dot.className = 'sdot ' + (backupVencido?'sdot-red':(this.pendiente?'sdot-yellow':'sdot-green'));
     if(lbl) lbl.textContent = backupVencido ? '⚠ Respalda ahora' : (this.pendiente ? 'Cambios sin respaldar' : 'Local OK');
     if(sub) sub.textContent = this.ultimoBackup ? 'Último: '+new Date(this.ultimoBackup).toLocaleDateString('es-CO')+(diasSinBackup?' ('+diasSinBackup+'d)':'') : 'Sin respaldos';
-    if(foot) foot.innerHTML = `v${VER} · ${tot} reg · ${kb} KB`;
+    if(foot) foot.innerHTML = `v${APP_BUILD.split('-')[0]} · ${tot} reg · ${kb} KB`;
     if(sync) sync.textContent = navigator.onLine?'🟢 Online':'🔴 Offline';
   },
   respaldo(){
@@ -4313,6 +4358,7 @@ function calcularLiquidacion(){
     ? `<table><thead><tr><th>Fecha</th><th>Destino</th><th>Detalle</th><th class="tr">Valor</th></tr></thead><tbody>${descuentos.map(x=>`<tr><td>${fFecha(x.fecha)}</td><td><span class="badge bg">${escDsc(x.destino)}</span></td><td style="color:var(--gris)">${escDsc(x.obs)||'—'}</td><td class="tr" style="color:var(--rojo)">− ${fCOP(x.valor)}</td></tr>`).join('')}</tbody></table>`
     : `<table><tbody>${eRow('Sin descuentos en este período')}</tbody></table>`;
   document.getElementById('lq-neto-tot').innerHTML = `Bruto ${fCOP(totalValor)} − Descuentos ${fCOP(totalDesc)} = <span style="color:var(--verde)">Neto ${fCOP(neto)}</span>`;
+  renderReporteGastos(_lqDatos);
 
   document.getElementById('lq-resultado').style.display='block';
 }
@@ -4332,6 +4378,7 @@ function guardarLiquidacion(){
     descuentos: _lqDatos.totalDesc,
     neto: _lqDatos.neto,
     descDetalle: _lqDatos.descuentos.map(x=>({fecha:x.fecha,destino:x.destino,valor:x.valor,obs:x.obs||''})),
+    diasDetalle: _lqDatos.dias.map(x=>({fecha:x.fecha,litros:x.litros,precio:x.precio,valor:x.valor,turnos:x.turnos})),
   };
   DB.add('liquidaciones', lq);
   log('sistema','LIQUIDACION',`Período ${lq.periodo} · ${lq.litros.toFixed(1)}L · Bruto ${fCOP(lq.valor)} · Desc. ${fCOP(lq.descuentos)} · Neto ${fCOP(lq.neto)}`);
@@ -4356,7 +4403,8 @@ function renderHistorialLiquidaciones(){
         <div style="font-weight:700;color:var(--verde);font-size:14px">${fCOP(lq.neto!=null?lq.neto:lq.valor)}</div>
         <div style="font-size:10px;color:var(--gris)">${fFecha(lq.fecha)}</div>
       </div>
-      <button class="btn btn-d btn-sm" style="margin-left:8px" onclick="eliminar('liquidaciones','${lq.id}',renderHistorialLiquidaciones)">✕</button>
+      <button class="btn btn-s btn-sm" style="margin-left:8px" title="Ver e imprimir" onclick="imprimirLiquidacionGuardada('${lq.id}')">🖨</button>
+      <button class="btn btn-d btn-sm" style="margin-left:6px" onclick="eliminar('liquidaciones','${lq.id}',renderHistorialLiquidaciones)">✕</button>
     </div>`).join('');
 }
 
@@ -4384,6 +4432,10 @@ function exportLiquidacionExcel(){
     [''],
     ['TOTAL', d.totalLitros.toFixed(1), '', fCOP(d.totalValor)],
     [''],
+    ['GASTOS TOMADOS DEL PAGO — RESUMEN POR DESTINO'],
+    ['Destino','Movimientos','Valor','% del bruto'],
+    ...(agruparGastos(d.descuentos).map(g=>[g.destino, g.n, fCOP(g.total), (d.totalValor>0?(g.total/d.totalValor*100).toFixed(1)+' %':'—')])),
+    [''],
     ['DESCUENTOS (dinero tomado del pago)'],
     ['Fecha','Destino','Detalle','Valor'],
     ...(d.descuentos.length ? d.descuentos.map(x=>[fFecha(x.fecha), x.destino, x.obs||'', fCOP(x.valor)]) : [['Sin descuentos en el período']]),
@@ -4392,6 +4444,19 @@ function exportLiquidacionExcel(){
     ['NETO A RECIBIR','','',fCOP(d.neto)]
   ];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(header), 'Liquidación');
+  const gastos = [
+    ['GASTOS TOMADOS DEL PAGO DE LA LECHE'],
+    ['Período:', `${fFecha(d.ini)} al ${fFecha(d.fin)}`],
+    [''],
+    ['Fecha','Destino','Detalle','Valor (COP)'],
+    ...d.descuentos.map(x=>[fFecha(x.fecha), x.destino, x.obs||'', Number(x.valor)||0]),
+    ['TOTAL','','', d.totalDesc],
+    [''],
+    ['Destino','Movimientos','Valor (COP)','% del bruto'],
+    ...agruparGastos(d.descuentos).map(g=>[g.destino, g.n, g.total, d.totalValor>0?Number((g.total/d.totalValor*100).toFixed(1)):0]),
+  ];
+  const wsG = XLSX.utils.aoa_to_sheet(gastos); wsG['!cols']=[{wch:12},{wch:34},{wch:40},{wch:14}];
+  XLSX.utils.book_append_sheet(wb, wsG, 'Gastos');
   XLSX.writeFile(wb, `Liquidacion_${d.ini}_${d.fin}.xlsx`);
   toast('✓ Excel de liquidación descargado');
 }
@@ -4436,9 +4501,83 @@ function renderDescuentosLeche(){
   tot.innerHTML=`<div style="font-weight:400;color:var(--gris);font-size:11px;margin-bottom:4px">${Object.entries(porDest).map(([k,v])=>`${escDsc(k)}: ${fCOP(v)}`).join(' · ')}</div>Total descontado: − ${fCOP(total)}`;
 }
 
+// ── Reporte de gastos y documento de liquidación (v5.3) ──
+function agruparGastos(lista){
+  const g={};
+  (lista||[]).forEach(x=>{ const k=x.destino||'Sin destino'; if(!g[k]) g[k]={destino:k,n:0,total:0}; g[k].n++; g[k].total+=Number(x.valor||0); });
+  return Object.values(g).sort((a,b)=>b.total-a.total);
+}
+function renderReporteGastos(d){
+  const el=document.getElementById('lq-gastos-rep'); if(!el) return;
+  const grupos=agruparGastos(d.descuentos);
+  if(!grupos.length){ el.innerHTML=`<div style="padding:14px;text-align:center;color:var(--gris);font-size:12px">No se tomó dinero del pago en este período. El neto es igual al bruto.</div>`; return; }
+  const max=grupos[0].total||1;
+  el.innerHTML = grupos.map(g=>`
+    <div class="gst-row">
+      <div><strong>${escDsc(g.destino)}</strong><div class="gst-sub">${g.n} ${g.n===1?'movimiento':'movimientos'} · ${d.totalValor>0?(g.total/d.totalValor*100).toFixed(1)+' % del bruto':'—'}</div></div>
+      <div class="tr" style="color:var(--rojo);font-weight:700">− ${fCOP(g.total)}</div>
+      <div class="gst-bar"><i style="width:${Math.max(3,g.total/max*100).toFixed(1)}%"></i></div>
+    </div>`).join('') + `
+    <div class="gst-row" style="background:var(--gris3,#f6f6f6)">
+      <div><strong>Valor bruto de la leche</strong></div><div class="tr" style="font-weight:700">${fCOP(d.totalValor)}</div>
+      <div><strong>Total gastos tomados</strong><div class="gst-sub">${d.totalValor>0?(d.totalDesc/d.totalValor*100).toFixed(1)+' % del pago':''}</div></div><div class="tr" style="color:var(--rojo);font-weight:700">− ${fCOP(d.totalDesc)}</div>
+      <div><strong>Neto a recibir</strong></div><div class="tr" style="color:var(--verde);font-weight:700;font-size:14px">${fCOP(d.neto)}</div>
+    </div>`;
+}
+function documentoLiquidacion(d, generado){
+  const grupos=agruparGastos(d.descuentos);
+  const pct=v=>d.totalValor>0?(v/d.totalValor*100).toFixed(1)+' %':'';
+  const filasGrupo = grupos.length
+    ? grupos.map(g=>`<tr><td>&nbsp;&nbsp;Menos: ${escDsc(g.destino)} <span style="color:#666">(${g.n})</span></td><td class="r">${pct(g.total)}</td><td class="r menos">− ${fCOP(g.total)}</td></tr>`).join('')
+    : `<tr><td colspan="3" style="color:#666">&nbsp;&nbsp;Sin gastos tomados del pago en este período</td></tr>`;
+  const detalleGastos = d.descuentos.length
+    ? `<h2>Detalle de gastos tomados del pago</h2><table><thead><tr><th>Fecha</th><th>Destino</th><th>Detalle</th><th class="r">Valor</th></tr></thead><tbody>${d.descuentos.map(x=>`<tr><td>${fFecha(x.fecha)}</td><td>${escDsc(x.destino)}</td><td>${escDsc(x.obs)||'—'}</td><td class="r menos">− ${fCOP(x.valor)}</td></tr>`).join('')}<tr><td colspan="3"><strong>Total gastos</strong></td><td class="r menos"><strong>− ${fCOP(d.totalDesc)}</strong></td></tr></tbody></table>` : '';
+  const detalleDias = (d.dias&&d.dias.length)
+    ? `<h2>Detalle diario de leche</h2><table><thead><tr><th>Fecha</th><th class="r">Litros</th><th class="r">Precio/L</th><th class="r">Valor</th></tr></thead><tbody>${d.dias.map(x=>`<tr><td>${fFecha(x.fecha)}</td><td class="r">${Number(x.litros).toFixed(1)}</td><td class="r">${x.precio?fCOP(x.precio):'—'}</td><td class="r">${fCOP(x.valor)}</td></tr>`).join('')}<tr><td><strong>Total</strong></td><td class="r"><strong>${Number(d.totalLitros).toFixed(1)}</strong></td><td></td><td class="r"><strong>${fCOP(d.totalValor)}</strong></td></tr></tbody></table>` : '';
+  return `<div class="lqp">
+    <div class="lqp-cab"><div><h1>Liquidación de leche</h1><div class="lqp-sub">Ganadería MarVic · Finca El Palomar · Majagual, Sucre</div></div>
+      <div style="text-align:right;font-size:10pt">Período: <strong>${fFecha(d.ini)} al ${fFecha(d.fin)}</strong><br>Generada: ${generado}</div></div>
+    <div class="kp">
+      <div><b>${Number(d.totalLitros).toFixed(1)} L</b><span>Litros entregados</span></div>
+      <div><b>${d.nd}</b><span>Días con registro</span></div>
+      <div><b>${Number(d.promDia).toFixed(1)} L</b><span>Promedio por día</span></div>
+      <div><b>${fCOP(d.precioPromedio)}</b><span>Precio promedio/L</span></div>
+    </div>
+    <h2>Liquidación</h2>
+    <table class="liq">
+      <tr><td><strong>Valor bruto de la leche</strong> (${Number(d.totalLitros).toFixed(1)} L)</td><td></td><td class="r"><strong>${fCOP(d.totalValor)}</strong></td></tr>
+      ${filasGrupo}
+      <tr class="tot"><td>Total gastos tomados del pago</td><td class="r">${pct(d.totalDesc)}</td><td class="r menos">− ${fCOP(d.totalDesc)}</td></tr>
+      <tr class="neto"><td>NETO A RECIBIR</td><td></td><td class="r">${fCOP(d.neto)}</td></tr>
+    </table>
+    ${detalleGastos}
+    ${detalleDias}
+    <div class="cierre">
+      <div class="firmas"><div>Entregó</div><div>Recibió</div></div>
+      <div class="pie">Documento generado con la aplicación de Ganadería MarVic</div>
+    </div>
+  </div>`;
+}
+function lanzarImpresion(html){
+  const box=document.getElementById('lq-print'); if(!box) return;
+  box.innerHTML=html;
+  document.body.classList.add('imprimiendo-liq');
+  const limpiar=()=>{ document.body.classList.remove('imprimiendo-liq'); window.removeEventListener('afterprint',limpiar); };
+  window.addEventListener('afterprint',limpiar);
+  setTimeout(()=>{ window.print(); setTimeout(limpiar,1500); },60);
+}
 function imprimirLiquidacion(){
   if(!_lqDatos){ toast('Primero calcula una liquidación','warn'); return; }
-  window.print();
+  lanzarImpresion(documentoLiquidacion(_lqDatos, new Date().toLocaleString('es-CO')));
+}
+function imprimirLiquidacionGuardada(id){
+  const lq=DB.get('liquidaciones').find(x=>String(x.id)===String(id)); if(!lq) return;
+  const ini=lq.ini||String(lq.periodo||'').split(' al ')[0]||'', fin=lq.fin||String(lq.periodo||'').split(' al ')[1]||'';
+  const d={ ini, fin, nd:Number(lq.dias)||0, totalLitros:Number(lq.litros)||0, totalValor:Number(lq.valor)||0,
+    promDia:Number(lq.promDia)||0, precioPromedio:Number(lq.precioPromedio)||0,
+    descuentos:lq.descDetalle||[], totalDesc:Number(lq.descuentos)||0,
+    neto:lq.neto!=null?Number(lq.neto):Number(lq.valor)||0, dias:lq.diasDetalle||[] };
+  lanzarImpresion(documentoLiquidacion(d, fFecha(lq.fecha)+' (guardada)'));
 }
 
 // ═══════════════════════════════════════════════════════════════
@@ -5601,5 +5740,6 @@ function migrarDesdV3(){
   setInterval(()=>{ S.actualizarSidebar(); verificarAlertaOrdeno(); }, 60000);
 })();
 </script>
+<div id="lq-print"></div>
 </body>
 </html>
